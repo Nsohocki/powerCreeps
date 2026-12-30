@@ -17,14 +17,14 @@ main{max-width:min(2600px,98vw);margin:auto;padding:8px}
 #legend div{display:flex;gap:6px;align-items:center;padding:1px 4px}
 #legend .on{outline:2px solid var(--ink)}
 #legend small{margin-left:auto;color:var(--mute)}
-#sel{width:290px;flex:none;position:sticky;top:8px;font-size:13px}
+#sel{width:330px;flex:none;position:sticky;top:8px;font-size:13px}
 #radar{margin-top:auto}
 #scope{position:relative;aspect-ratio:1;margin:6px 0;touch-action:none;border:2px solid #6ea8ff88;background:#050a18}
 #mm{display:block;width:100%;height:100%}
 #pads{position:absolute;inset:0;pointer-events:none}
 #pads button{position:absolute;pointer-events:auto;width:28px;height:28px;margin:-14px 0 0 -14px;padding:0;font-size:13px;border-radius:50%;background:#0b1630cc;color:#fff;border:2px solid #9cc4ff;touch-action:none}
 #scv{position:absolute;width:30px;height:30px;margin:-15px;background:#43d6c5;border:3px solid #0b1220;border-radius:8px 8px 14px 14px;cursor:grab;pointer-events:none;transition:left .12s,top .12s}
-@media(max-width:700px){#wrap{flex-direction:column;align-items:stretch}#legend{order:3}#sel{width:290px;margin:auto;position:static}}
+@media(max-width:700px){#wrap{flex-direction:column;align-items:stretch}#legend{order:3}#sel{width:min(330px,100%);margin:auto;position:static}}
 h1{margin:0;font-size:28px}
 #hud{margin:6px 0;text-align:left;line-height:1.7}
 canvas{width:100%;display:block;touch-action:none;background:#1b273c}
@@ -75,6 +75,10 @@ body.guest :is(#menu label:has(#bots,#len,#win),#start,#host,#menu hr,#code,#joi
 #legend p.key{margin:4px 0;font-size:11px}#legend p.key svg{vertical-align:-2px}
 #evo{position:absolute;left:50%;transform:translate(-50%,-100%);z-index:6;display:flex;gap:14px;align-items:center;background:#0e1626ee;border:2px solid;padding:10px 20px;pointer-events:none;white-space:nowrap}
 #evo[hidden]{display:none}#evo b{display:block;font-size:22px}#evo small{display:block;color:var(--mute)}
+#truce{margin-top:8px;border:1px solid #6ea8ff66;background:#ffffff08;padding:8px}#truce:empty{display:none}#truce>b{color:#ffd84a}#truce>div{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+#truce button{display:flex;gap:4px;align-items:center;margin:0;padding:3px 6px;font-size:12px;border-width:1px;min-width:0}
+#truce span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#truce em{margin-left:auto;font-style:normal;color:var(--mute);white-space:nowrap}
+#truce button.on em{color:var(--bg)}#truce button.ask{border-color:#ffd84a;background:#ffd84a22}#truce button.ask em{color:#ffd84a}
 button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;padding:6px}
 </style>
 </head>
@@ -93,7 +97,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <p><input id="code" maxlength="4" placeholder="Code" aria-label="Lobby code" size="6"> <button id="join">Join lobby</button></p>
 <p id="lobby" role="status"></p>
 <ul id="players" aria-label="Players in the lobby"></ul>
-<p><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
+<p><button id="menuMusic">Music on</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
 </div>
 <aside id="brief" aria-label="About the game">
 <h2>Welcome to powerCreeps</h2>
@@ -102,6 +106,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <h3>Goals</h3>
 <ul><li>Protect your bunker and destroy everyone else’s. The last bunker standing wins.</li>
 <li>If the host picks the points option, reaching the target score wins too.</li>
+<li>You can team up: use the Truces buttons under the scoreboard. Truces end at the final two, so only one player wins.</li>
 <li>Every beacon that isn’t a starting base is a control point ◆. Have the most units there, at least 8, for extra points.</li>
 <li>Hit the leader ★ for a 50% bonus, and finish off bunkers for big rewards.</li></ul>
 <h3>Controls</h3>
@@ -114,19 +119,21 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <div id="wrap"><aside id="legend" aria-label="Unit legend"></aside><section><canvas id="c" width="1440" height="1440" aria-label="Battlefield"></canvas>
 <div id="evo" role="status" hidden></div>
 <div id="up" hidden><b id="upTitle">Upgrade ready</b><br><button id="u0"></button><button id="u1"></button><button id="u2"></button></div>
-<button id="zin">Zoom in</button><button id="zout">Zoom out</button><button id="sound">Effects off (E)</button><button id="music">Music on (M)</button><button id="s0">Ship 1 (1)</button><button id="s1">Ship 2 (2)</button><button id="s2">Both ships (3)</button><br><button id="patrol">Patrol (T)</button><button id="recall">Fall back (F)</button><button id="pause">Pause (Space)</button><button id="new">New game</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button><button id="hold">Hold position (H)</button><button id="release">Release held (G)</button><button id="strike">Orbital strike (Q)</button><button id="rush">Speed burst (W)</button>
+<button id="zin">Zoom in</button><button id="zout">Zoom out</button><button id="sound">Effects off (E)</button><button id="music">Music on (M)</button><button id="s0">Ship 1 (1)</button><button id="s1">Ship 2 (2)</button><button id="s2">Both ships (3)</button><br><button id="patrol">Patrol (T)</button><button id="recall">Fall back (F)</button><button id="pause">Pause (Space)</button><button id="ff" hidden>Fast forward (X)</button><button id="new">New game</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button><button id="hold">Hold position (H)</button><button id="release">Release held (G)</button><button id="strike">Orbital strike (Q)</button><button id="rush">Speed burst (W)</button>
 <details id="help" open><summary>How to play</summary>
 <div class="cards">
-<div><h3>Goal</h3><ul><li>Be the last player with a bunker standing.</li><li>With the points option, reaching the target above the scoreboard wins too.</li><li>Kills raise your score and evolve what you spawn.</li><li>A new form isn’t always better, so feeding a rival into a weak one is a real tactic.</li></ul></div>
+<div><h3>Goal</h3><ul><li>Be the last player with a bunker standing.</li><li>With the points option, reaching the target above the scoreboard wins too.</li><li>Kills raise your score and evolve what you spawn.</li></ul></div>
+<div><h3>Strategies</h3><ul><li>Fly your spawner ships toward the fight so new units arrive sooner. If they die as soon as they appear, pull back.</li><li>Take the nearest control points early. Park units there with <kbd>H</kbd>, then send the rest elsewhere.</li><li>Attack in big waves and keep the pressure on: a bunker’s shield recharges after 6 quiet seconds.</li><li>A bunker blasts nearby attackers at half and quarter health. Have a second wave ready behind the first.</li><li>Team up against the leader, but watch your ally: a truce can end with only 5 seconds’ warning.</li><li>Save <kbd>Q</kbd> for a big crowd near your bunker.</li><li>Let others wear a bunker down, then land the last hit for the bonus.</li><li>A new form isn’t always better, so giving a rival easy kills can push them into a weak one.</li></ul></div>
 <div><h3>Army</h3><ul><li>The army selector is the minimap on the right. Drag its worker onto a beacon (<kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd>). New units follow.</li><li>Put the worker in the middle to take it off.</li><li><kbd>H</kbd> holds units at their beacons so you can cover two or more points. Press again to add newcomers.</li><li><kbd>G</kbd> releases held units. <kbd>F</kbd> falls back and releases them too.</li></ul></div>
 <div><h3>Spawner ships</h3><ul><li>Click a ship, or press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> for both. A dashed white ring shows it’s selected.</li><li>Click the map to fly the selected ships there.</li><li>Patrol: press <kbd>T</kbd>, then click the far point. Ships go back and forth until you send them elsewhere.</li></ul></div>
-<div><h3>Upgrades and abilities</h3><ul><li>At score milestones, pick an upgrade with <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd>.</li><li>No upgrade limit, but spawn speed grows more slowly after level 4.</li><li><kbd>Q</kbd>, then click inside the yellow ring around your bunker: orbital strike.</li><li><kbd>W</kbd>: speed burst.</li></ul></div>
+<div><h3>Upgrades and abilities</h3><ul><li>Once only computer players are left, <kbd>X</kbd> fast forwards.</li><li>At score milestones, pick an upgrade with <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd>.</li><li>No upgrade limit, but spawn speed grows more slowly after level 4.</li><li><kbd>Q</kbd>, then click inside the yellow ring around your bunker: orbital strike.</li><li><kbd>W</kbd>: speed burst.</li></ul></div>
 <div><h3>Your bunker</h3><ul><li>Four guns fire on anything inside its ring.</li><li>The shield soaks damage and recharges after 6 quiet seconds.</li><li>At half and quarter health it lets off a blast that wipes nearby attackers.</li></ul></div>
+<div><h3>Truces</h3><ul><li>Offer one under the scoreboard. It starts when the other player accepts, and allies can’t hurt each other.</li><li>One ally at a time. Either side can end it, with 5 seconds’ notice.</li><li>All truces end when two players are left.</li></ul></div>
 <div><h3>Scoring bonuses</h3><ul><li><b>Control points ◆:</b> every beacon that isn’t a starting base. Have the most units there, at least 8, for 120 points a second each.</li><li><b>Leader bounty:</b> units of the leader (★) are worth 50% more.</li><li><b>Bunker kill:</b> the last hit earns 100,000 points plus a quarter of the owner’s score.</li><li><b>Voidbeast:</b> 25,000 points for the last hit.</li></ul></div>
 <div><h3>Stages and events</h3><ul><li>100 stages. After the last, every 1.5 million points adds 30% more health and damage to new units.</li><li>Legion, Brood and Radiant look and sound different but are equally strong. Computer players get a mix.</li><li>Watch for asteroid showers and the Voidbeast.</li></ul></div>
 <div><h3>Mouse and sound</h3><ul><li>Left and right click do the same thing.</li><li>Drag the map to look around.</li><li>Scroll or use the zoom buttons to zoom.</li><li><kbd>Space</kbd> pauses. <kbd>E</kbd> toggles effects, <kbd>M</kbd> music.</li></ul></div>
 </div><div class="guide"></div></details>
-</section><aside id="sel" aria-label="Army selector"><div id="hud"><div id="me"></div><div id="them"></div></div><div id="radar"><b>Army selector</b><div id="scope"><canvas id="mm" width="640" height="640" aria-label="Minimap"></canvas><div id="pads"></div></div><small>Drag the worker onto a beacon, or tap one. The middle is off. Tap empty space to move the camera.</small></div></aside></div>
+</section><aside id="sel" aria-label="Army selector"><div id="hud"><div id="me"></div><div id="them"></div><div id="truce"></div></div><div id="radar"><b>Army selector</b><div id="scope"><canvas id="mm" width="640" height="640" aria-label="Minimap"></canvas><div id="pads"></div></div><small>Drag the worker onto a beacon, or tap one. The middle is off. Tap empty space to move the camera.</small></div></aside></div>
 </main>
 <script>
 const cv=document.getElementById('c');let g=cv.getContext('2d'); // let: the guide pictures borrow the drawing code
@@ -225,7 +232,8 @@ let COL=[...PAL],NAME=[...PNAME],picks={0:0}; // picks: lobby slot -> colour
 const SPOTS=[5,1,7,3,0,4,6,2];
 let watch=false;
 let goal=0,P,U,shots,scale,paused,over,last,aiT;
-let ME=0,HUM=1,NP=0,AI=new Set(),winner=-1;
+let ME=0,HUM=1,NP=0,AI=new Set(),winner=-1,speed=1,canFF=false;
+const humansOut=()=>P.every((p,i)=>p.dead||AI.has(i)); // only computer players left
 function reset(s,home,points){
  SC=[];
  goal=points?Math.ceil(6e6/s):0;
@@ -235,10 +243,11 @@ function reset(s,home,points){
  P=HOME.map(h=>B[h]).map(([x,y],i)=>{const d=Math.hypot(W/2-x,W/2-y);return[x,y,i,x+(W/2-x)/d*130,y+(W/2-y)/d*130]}).map(([x,y,i,sx,sy])=>({i,score:0,hp:40000,x,y,sx,sy,rally:null,back:false,t:0,cd:0,f:FACS[i]||0,sh:10000,quiet:0,blasts:0,up:[0,0,0],taken:0,due:0,q:0,w:0,rushT:0}));
  const styles=['raider','turtle','roamer','hunter','vulture','avenger','harasser','vanguard'].sort(()=>Math.random()-.5);
  P.slice(watch?0:1).forEach((p,i)=>{p.style=styles[i%8];p.wait=3+Math.random()*9});
+ P.forEach(p=>{p.ally=-1;p.offer=0;p.breakT=0});
  P.forEach(p=>p.ships=[-38,38].map(o=>({x:p.sx+o,y:p.sy+o,to:null,from:null})));P.length=NP;winner=-1;
  const open=B.map((b,i)=>i).filter(i=>!HOME.slice(0,NP).includes(i));
  CP=open.map(i=>({i,o:-1})); // every beacon that isn't a starting base
- clock=0;zaps=[];lead=null;news='';newsT=0;eventT=60+Math.random()*30;cpT=0;strikeArm=false;COL[8]='#ff3df0';
+ clock=0;speed=1;canFF=false;zaps=[];lead=null;news='';newsT=0;eventT=60+Math.random()*30;cpT=0;strikeArm=false;COL[8]='#ff3df0';
  buildPads();setSel(2);legend(P[watch?0:ME].f);shownTier=-1;
  if(!watch)look(P[ME].x,P[ME].y,2.8); // open on your own base
 }
@@ -263,15 +272,45 @@ function spawn(p){
   }
  }
 }
+// ---- truces: one partner at a time, ended by either side with 5 seconds' notice, and never with only two players left
+const truceDone=(a,b)=>{a.ally=b.ally=-1;a.breakT=b.breakT=0};
+function truce(p,j){
+ const q=P[j];if(!q||q===p||p.dead||q.dead||P.filter(o=>!o.dead).length<=2)return;
+ const A=NAME[p.i],B_=NAME[q.i];
+ if(p.ally===j){if(!p.breakT){p.breakT=q.breakT=5;say2(`${A} ends the truce with ${B_} in 5 seconds`)}return}
+ if(p.ally>=0||q.ally>=0)return;
+ if(q.offer>>p.i&1){ // they asked first, so this accepts
+  p.ally=q.i;q.ally=p.i;p.offer=q.offer=0;p.since=q.since=clock;p.lasts=q.lasts=60+Math.random()*90;
+  for(const u of U)u.tg=null;say2(`${A} and ${B_} have a truce`)}
+ else if(p.offer>>j&1)p.offer&=~(1<<j); // take the offer back
+ else{p.offer|=1<<j;p.offerT=30;say2(`${A} offers ${B_} a truce`)}
+}
+function truces(dt){
+ const alive=P.filter(p=>!p.dead);
+ for(const p of P){if(p.dead)p.offer=0;if(p.ally>=0&&(p.dead||P[p.ally].dead))truceDone(p,P[p.ally])}
+ if(alive.length<=2){
+  if(alive.some(p=>p.ally>=0||p.offer)){for(const p of P){p.ally=-1;p.offer=0;p.breakT=0}say2('Final two: all truces are over')}
+  return}
+ for(const p of alive){
+  if(p.offer&&(p.offerT-=dt)<=0)p.offer=0;
+  if(p.ally>p.i&&p.breakT>0){const q=P[p.ally];q.breakT=p.breakT-=dt;if(p.breakT<=0){truceDone(p,q);say2(`The truce between ${NAME[p.i]} and ${NAME[q.i]} is over`)}}
+  if(!AI.has(p.i)||(p.think=(p.think??3)-dt)>0)continue;
+  p.think=3+Math.random()*4;
+  if(p.ally>=0){if(clock-p.since>p.lasts||P[p.ally]===lead&&Math.random()<.2)truce(p,p.ally);continue}
+  const asker=alive.find(q=>q.offer>>p.i&1&&q.ally<0);
+  if(asker){if(Math.random()<(asker===lead?.2:.75))truce(p,asker.i);else asker.offer&=~(1<<p.i)}
+  else if(alive.length>3&&Math.random()<.05){const free=alive.filter(q=>q!==p&&q!==lead&&q.ally<0);if(free.length)truce(p,free[Math.random()*free.length|0].i)}
+ }
+}
 function hurt(t,d,by){
- if(t.hp<=0)return;
+ if(t.hp<=0||(t.k?t.p:t).ally===by.i)return; // allies can't hurt each other
  if(!t.k){t.quiet=0;t.lastHit=by;const a=Math.min(t.sh,d);t.sh-=a;d-=a} // bunkers: shield first
  t.hp-=d;
- if(t.hp<=0&&t.k){by.score+=Math.round(t.k[10]*(t.p===lead&&by!==lead?1.5:1));sfx('die');if(shots.length<500)shots.push([t.x,t.y,t.x,t.y,t.p.i,.3,'die',.3])}
+ if(t.hp<=0&&t.k){by.score+=Math.round(t.k[10]*(t.p===lead&&by!==lead?1.5:1));sfx('die');if(by!==N)by.kills=(by.kills||0)+1;if(shots.length<500)shots.push([t.x,t.y,t.x,t.y,t.p.i,.3,'die',.3])}
 }
 function fxBig(x,y,pi,type,max){shots.unshift([x,y,x,y,pi,max,type,max]);sfx(type)}
 function lastStand(p){
- for(const u of U)if(u.p!==p&&u.hp>0&&dist(u,p)<380){u.hp=0;if(shots.length<500)shots.push([u.x,u.y,u.x,u.y,u.p.i,.3,'die',.3])}
+ for(const u of U)if(u.p!==p&&u.p.ally!==p.i&&u.hp>0&&dist(u,p)<380){u.hp=0;if(shots.length<500)shots.push([u.x,u.y,u.x,u.y,u.p.i,.3,'die',.3])}
  fxBig(p.x,p.y,p.i,'nova',.8);say2(NAME[p.i]+"'s bunker fired its last-stand blast");
 }
 function upgrade(p,k){if(p.due<1||!UPS[k])return;p.up[k]++;p.taken++;p.due--;if(k===2)p.sh=Math.min(SHIELD(p),p.sh+5000)}
@@ -327,14 +366,14 @@ function step(dt){
  for(const u of U){
   if(u.hp<=0||u.p.dead)continue;
   if(u.p===N){beast(u,dt);continue}
-  const k=u.k;let foe=null,fd=1e9;for(const f of P)if(f!==u.p&&!f.dead){const d=(u.x-f.x)**2+(u.y-f.y)**2;if(d<fd){fd=d;foe=f}}
+  const k=u.k;let foe=null,fd=1e9;for(const f of P)if(f!==u.p&&!f.dead&&f.ally!==u.p.i){const d=(u.x-f.x)**2+(u.y-f.y)**2;if(d<fd){fd=d;foe=f}}
   u.cd-=dt;
   if(!(u.scan>0)||(u.tg&&u.tg.hp<=0)){ // retarget a few times a second, not every frame
   u.scan=.25+Math.random()*.2;u.tg=null;let near=190;
   const kx=u.x/200|0,ky=u.y/200|0;
   const back=u.p.back&&!u.hold;
   if(!back)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const v of G.get((kx+a)*100+ky+b)||[]){
-   if(Math.abs(v.x-u.x)>near||Math.abs(v.y-u.y)>near||v.p===u.p||v.hp<=0||(v.k[7]&&!k[8]))continue;
+   if(Math.abs(v.x-u.x)>near||Math.abs(v.y-u.y)>near||v.p===u.p||v.p.ally===u.p.i||v.hp<=0||(v.k[7]&&!k[8]))continue;
    const d=dist(u,v);if(d<near){near=d;u.tg=v}
   }}
   u.scan-=dt;
@@ -376,11 +415,12 @@ function step(dt){
  }
  for(const p of P){ // bunker defenders: four guns
   if(p.dead||(p.cd-=dt)>0)continue;
-  const ts=U.filter(u=>u.p!==p&&u.hp>0&&dist(u,p)<200).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,4+2*p.up[2]);
+  const ts=U.filter(u=>u.p!==p&&u.p.ally!==p.i&&u.hp>0&&dist(u,p)<200).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,4+2*p.up[2]);
   if(ts.length)p.cd=.4;
   for(const t of ts){hurt(t,45*(1+.5*p.up[2]),p);shots.push([p.x,p.y-26,t.x,t.y,p.i,.18,'tracer',.18])}
  }
  extras(dt);
+ truces(dt);
  ai(dt);
  shots=shots.filter(s=>(s[5]-=dt)>0);
  const left=P.filter(p=>!p.dead).length;
@@ -394,6 +434,28 @@ function step(dt){
  if(winner<0&&(alive.length===1))winner=[...alive].sort((a,b)=>b.score-a.score)[0].i;
  if(winner>=0)over='over';
 }
+// control points away from enemy bunkers, nearest first
+const safeSpots=me=>CP.map(c=>B[c.i]).filter(b=>!P.some(p=>p!==me&&!p.dead&&p.ally!==me.i&&Math.hypot(p.x-b[0],p.y-b[1])<550)).sort((a,b)=>Math.hypot(a[0]-me.x,a[1]-me.y)-Math.hypot(b[0]-me.x,b[1]-me.y));
+function muster(me){const b=safeSpots(me)[0];b?mass(me,b):recall(me)} // gather forward rather than sit at home
+// bots fly their spawners up behind the army, and pull them back when it's getting slaughtered there
+function botShips(me,intruder){
+ const spots=safeSpots(me),reach={raider:.75,hunter:.7,harasser:.8,vulture:.7,avenger:.65,roamer:.65,vanguard:.55,turtle:.5}[me.style]??.65;
+ const foe=p=>p!==me&&p!==N&&!p.dead&&p.ally!==me.i;
+ me.ships.forEach((s,n)=>{
+  let x=me.x,y=me.y;
+  if(!intruder){
+   const dest=me.rally||spots[n]||spots[0]||[W/2,W/2],f=me.rally?reach:.9;
+   x+=(dest[0]-me.x)*f;y+=(dest[1]-me.y)*f;
+   for(let tries=0;tries<3;tries++){
+    let them=0,us=0;for(const u of U){if(Math.abs(u.x-x)>330||Math.abs(u.y-y)>330)continue;if(u.p===me)us++;else if(foe(u.p))them++}
+    if(!(them>12&&them>us)&&!P.some(p=>foe(p)&&Math.hypot(p.x-x,p.y-y)<480))break;
+    x=(x+me.x)/2;y=(y+me.y)/2;
+   }
+   const r=Math.hypot(x-W/2,y-W/2)||1;if(r<PR+90){x=W/2+(x-W/2)/r*(PR+90);y=W/2+(y-W/2)/r*(PR+90)} // ground units can't launch over the pit
+  }
+  s.from=null;s.to=[x+(n?45:-45),y];
+ });
+}
 function ai(dt){
  for(const me of P.filter(p=>AI.has(p.i))){
  me.idle=(me.idle||0)+dt;
@@ -405,7 +467,7 @@ function ai(dt){
  me.wait=3+Math.random()*6;
  const army=p=>U.filter(u=>u.p===p),mine=army(me);
  const power=a=>a.reduce((s,u)=>s+u.hp*u.k[3]/u.k[4],0)**.5;
- const rivals=P.filter(p=>p!==me&&!p.dead);
+ const rivals=P.filter(p=>p!==me&&!p.dead&&p.ally!==me.i);
  const by=f=>[...rivals].sort((a,b)=>f(a)-f(b))[0],weak=by(p=>power(army(p)));
  const them=me.style==='raider'?(rivals.includes(me.foe)?me.foe:me.foe=rivals[Math.random()*rivals.length|0]):
   me.style==='hunter'||me.style==='harasser'?by(p=>-p.score):me.style==='vulture'?by(p=>p.hp):
@@ -414,22 +476,22 @@ function ai(dt){
  const theirs=army(them);
  const open=B.map((b,i)=>i).filter(i=>!P.some(p=>!p.dead&&HOME[p.i]===i));
  const ratio=power(mine)/(power(theirs)||1),base=B[HOME[them.i]],mid=CP.length?B[CP[Math.random()*CP.length|0].i]:open.length?B[open[Math.random()*open.length|0]]:base;
- const near=U.filter(u=>u.p!==me&&!u.p.dead&&dist(u,me)<300),intruder=near.length>=10&&near[0]; // ignore stragglers
+ const near=U.filter(u=>u.p!==me&&!u.p.dead&&u.p.ally!==me.i&&dist(u,me)<300),intruder=near.length>=10&&near[0]; // ignore stragglers
  const attack=()=>{me.push=mine.length*.2;me.idle=0;mass(me,base);rush(me)};
  if(me.q<=0){ // strike attackers at home first, otherwise the victim's crowd
   const crowd=(intruder?near:theirs).filter(u=>inRange(me,u.x,u.y));if(crowd.length>=15){const u=crowd[Math.random()*crowd.length|0];strike(me,u.x,u.y)}}
- if(me.style==='vanguard')me.ships.forEach(s=>s.to=intruder?[me.x,me.y]:[(me.x+W/2)/2+(s===me.ships[0]?-40:40),(me.y+W/2)/2]);
  if(intruder){release(me);me.grudge=intruder.p;mass(me,B[HOME[me.i]])}
  else if(me.push>0&&mine.length>me.push&&me.idle<45)mass(me,base); // see the attack through
  else if(me.idle>=(me.style==='turtle'?75:110)&&mine.length>15)attack(); // nobody sits still forever
- else if(me.style==='hunter'){if(mine.length>20&&ratio>.8)mass(me,base);else recall(me)}
- else if(me.style==='vulture'){if(them.hp<40000&&mine.length>15)mass(me,base);else if(mine.length>25)mass(me,mid);else recall(me)}
- else if(me.style==='avenger'){if(!me.grudge)mass(me,mid);else if(mine.length>30)mass(me,base);else recall(me)}
- else if(me.style==='harasser'){me.wave=!me.wave;if(me.wave&&mine.length>10)mass(me,base);else recall(me)}
- else if(me.style==='turtle'){if((tier(me)>4&&ratio>1.2)||mine.length>150)attack();else recall(me)}
- else if(me.style==='raider'){if(mine.length>35)mass(me,base);else if(mine.length<12)recall(me)}
+ else if(me.style==='hunter'){if(mine.length>20&&ratio>.8)mass(me,base);else muster(me)}
+ else if(me.style==='vulture'){if(them.hp<40000&&mine.length>15)mass(me,base);else if(mine.length>25)mass(me,mid);else muster(me)}
+ else if(me.style==='avenger'){if(!me.grudge)mass(me,mid);else if(mine.length>30)mass(me,base);else muster(me)}
+ else if(me.style==='harasser'){me.wave=!me.wave;if(me.wave&&mine.length>10)mass(me,base);else muster(me)}
+ else if(me.style==='turtle'){if((tier(me)>4&&ratio>1.2)||mine.length>150)attack();else muster(me)}
+ else if(me.style==='raider'){if(mine.length>35)mass(me,base);else if(mine.length<12)muster(me)}
  else if(tier(me)>3&&ratio>1.35)mass(me,base);
  else mass(me,mid);
+ botShips(me,intruder);
  }
 }
 // unit silhouettes, pointing up, in a -10..10 box
@@ -576,7 +638,7 @@ function effect(s){
  const arc=(t,H)=>[lerp(x,tx,t),lerp(y,ty,t),Math.sin(t*Math.PI)*H];
  g.lineCap='round';
  if(type==='shell'||type==='missile'||type==='acid'){
-  const fly=Math.min(1,q/.7),after=(q-.7)/.3;
+  const fly=Math.min(1,q/.7),after=Math.min(1,(q-.7)/.3);
   if(q<.7){
    const H=type==='shell'?Math.min(150,len*.6):type==='missile'?60:40;
    const [gx,gy,h]=arc(fly,H);
@@ -670,6 +732,7 @@ function healthBar(p){
  g.fillStyle='#000c';g.fillRect(x-60,y+62,120,18);g.fillStyle=COL[p.i];g.fillRect(x-58,y+64,116*hp,14);
  g.fillStyle='#000c';g.fillRect(x-60,y+82,120,9);g.fillStyle='#8fe3ff';g.fillRect(x-58,y+84,116*Math.max(0,p.sh)/SHIELD(p),5);
  text(Math.max(0,Math.ceil(p.hp)),x,y+72,15,hp>.55?'#0b1220':'#fff');
+ if(p.ally>=0)text('⇄ truce with '+NAME[p.ally],x,y+106,20,COL[p.ally]);
 }
 function wreck(p){
  const {x,y}=p,t=performance.now()/1000;
@@ -873,6 +936,7 @@ const badge=(f,col,title)=>`<svg width="13" height="13" viewBox="-12 -12 24 24" 
 const short=n=>n<1e4?n.toLocaleString():n<1e6?+(n/1e3).toFixed(1)+'k':+(n/1e6).toFixed(2)+'M';
 function hud(){
  $('out').hidden=!(P[ME].dead&&!watch&&!over&&$('menu').hidden);
+ $('ff').hidden=!canFF||!!over;$('ff').textContent=speed>1?`Speed ${speed}× (X)`:'Fast forward (X)';$('ff').classList.toggle('on',speed>1);
  $('sel').style.minHeight=innerWidth>700?cv.offsetHeight+'px':''; // keeps the minimap level with the map's bottom edge
  if(!dragging){const b=P[ME].rally;scv().style.left=b?pct(b[0]):'50%';scv().style.top=b?pct(b[1]):'50%'}
  const mine=watch?-1:tier(P[ME]);scv().style.background=COL[ME];
@@ -889,19 +953,32 @@ function hud(){
  const time=`${clock/3600>=1?(clock/3600|0)+':'+String(clock/60%60|0).padStart(2,'0'):clock/60|0}:${String(clock%60|0).padStart(2,'0')}`;
  const rows=[...alive,...out].map((p,rank)=>{
   const t=tier(p),pow=power_(p),form=uname(T[t],p.f)+(pow?' +'+pow:'');
-  const who=`<td>${rank+1}</td><td class="who" title="${NAME[p.i]} · ${FACTIONS[p.f||0]}${p.dead?'':' · '+form}">${badge(p.f,COL[p.i],FACTIONS[p.f||0])} ${p===lead&&!over?'★':''}${NAME[p.i]}</td><td>${short(p.score)}</td>`;
+  const who=`<td>${rank+1}</td><td class="who" title="${NAME[p.i]} · ${FACTIONS[p.f||0]}${p.dead?'':' · '+form}">${badge(p.f,COL[p.i],FACTIONS[p.f||0])} ${p===lead&&!over?'★':''}${NAME[p.i]}${p.ally>=0?' ⇄'+badge(P[p.ally].f,COL[p.ally],'Truce with '+NAME[p.ally]):''}</td><td>${short(p.score)}</td>`;
   const mid=p.dead?`<td colspan="2">${ord(p.place)}</td>`:`<td>${U.filter(u=>u.p===p).length}</td><td>${t+1}${pow?'+'+pow:''}</td>`;
-  return `<tr class="${p.dead?'gone':''}${!watch&&p.i===ME?' mine':''}">${who}${mid}${p.up.map(v=>`<td class="u">${v||'·'}</td>`).join('')}</tr>`}).join('');
+  return `<tr class="${p.dead?'gone':''}${!watch&&p.i===ME?' mine':''}">${who}${mid}<td>${short(p.kills||0)}</td>${p.up.map(v=>`<td class="u">${v||'·'}</td>`).join('')}</tr>`}).join('');
  let note='';
  if(!watch&&!P[ME].dead&&!over){const p=P[ME],t=tier(p),n=T[t+1],pow=power_(p);
   note=`You: <b>${uname(T[t],p.f)}${pow?' +'+pow:''}</b><br>`+(n?`Next: ${uname(n,p.f)} at ${Math.ceil(n[1]/scale).toLocaleString()}`:`Power ${pow+1} at ${Math.ceil((T[T.length-1][1]+ASC*(pow+1))/scale).toLocaleString()}`)}
  else if(over)note=`<b>${NAME[winner]??''}</b> wins`;
  const html=`<b>Time ${time}</b><br><small>${goal?`First to ${goal.toLocaleString()} pts, or last one standing, wins`:'Last one standing wins'}</small>
-<table id="board"><colgroup><col style="width:18px"><col><col style="width:52px"><col style="width:34px"><col style="width:34px"><col style="width:17px"><col style="width:17px"><col style="width:17px"></colgroup>
-<tr><th>#</th><th class="who">Player</th><th>Score</th><th>Units</th><th>Stg</th><th class="u" title="Faster spawning">S</th><th class="u" title="Tougher units">T</th><th class="u" title="Stronger bunker">B</th></tr>${rows}</table>
+<table id="board"><colgroup><col style="width:18px"><col><col style="width:52px"><col style="width:34px"><col style="width:34px"><col style="width:38px"><col style="width:17px"><col style="width:17px"><col style="width:17px"></colgroup>
+<tr><th>#</th><th class="who">Player</th><th>Score</th><th>Units</th><th>Stg</th><th>Kills</th><th class="u" title="Faster spawning">S</th><th class="u" title="Tougher units">T</th><th class="u" title="Stronger bunker">B</th></tr>${rows}</table>
 <small>Upgrades: S spawn speed · T toughness · B bunker</small><div class="note">${note}</div>`;
+ truceButtons();
  const me_=$('me');if(me_.dataset.h!==html){me_.dataset.h=html;me_.innerHTML=html}
 }
+function truceButtons(){
+ const p=P[ME],box=$('truce'),others=P.filter(q=>q!==p&&!q.dead);
+ let html='';
+ if(!watch&&!over&&!p.dead&&others.length){
+  if(others.length<2)html='<small>Final two: no truces.</small>';
+  else html='<b>Truces</b><div>'+others.map(q=>{
+   const state=p.ally===q.i?(p.breakT?`Ends in ${Math.ceil(p.breakT)}s`:'End truce'):q.offer>>p.i&1&&p.ally<0?'Accept':p.offer>>q.i&1?'Asked (undo)':p.ally>=0||q.ally>=0?'Taken':'Offer';
+   return `<button data-to="${q.i}" class="${state==='Accept'?'ask':p.ally===q.i?'on':''}"${state==='Taken'?' disabled':''}>${badge(q.f,COL[q.i],FACTIONS[q.f||0])} <span>${NAME[q.i]}</span><em>${state}</em></button>`}).join('')+'</div>';
+ }
+ if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html}
+}
+document.getElementById('truce').onclick=e=>{const b=e.target.closest('button');if(b)cmd({c:'truce',to:+b.dataset.to})};
 // no browser right-click menu over the game; text boxes keep theirs for copy and paste
 addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
 let drag=null;
@@ -960,6 +1037,7 @@ $('pause').onclick=()=>{if(!ME)paused=!paused};
 const openMenu=()=>{$('menu').hidden=false;paused=true};
 $('new').onclick=openMenu;
 $('again').onclick=openMenu;
+$('ff').onclick=()=>cmd({c:'speed'});
 $('keep').onclick=()=>{watch=true;document.body.classList.add('watch')};
 $('start').onclick=startGame;
 $('zin').onclick=()=>look(P[ME].sx,P[ME].sy,z*1.5);
@@ -978,6 +1056,7 @@ onkeydown=e=>{
  if(e.key.toLowerCase()==='w'&&!e.repeat)cmd({c:'rush'});
  if(num>=4&&num<=6&&!e.shiftKey&&!e.repeat)cmd({c:'up',k:num-4});
  if(e.key==='m'&&!e.repeat)music();
+ if(e.key.toLowerCase()==='x'&&!e.repeat&&canFF)cmd({c:'speed'});
  if(e.key.toLowerCase()==='e'&&!e.repeat)toggleFx();
  if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!ME)paused=!paused}
 };
@@ -1077,24 +1156,37 @@ const SONGS=[
   if(s%2===0&&(bar%4!==0||s>6))note(hz(r+[24,31,36,38,43,38,36,31][s/2]),t,e*5,.04,'sine',5000);
   if(s===0)drum(t,.35,120,.5);
   if(s===12)drum(t,.07,8000,.3);
-  if(bar%2&&s===8)note(hz(r+50),t,e*8,.03,'triangle',4000)}}];
+  if(bar%2&&s===8)note(hz(r+50),t,e*8,.03,'triangle',4000)}},
+ {bpm:66,roots:[0,0,5,5,-4,-4,-2,3],play(s,bar,r,t,e){ // lobby: a slow, calm "waiting in orbit" theme
+  if(s===0){for(const i of[12,15,19,22])note(hz(r+i),t,e*18,.045,'triangle',900);note(hz(r),t,e*17,.15,'sine',300)}
+  if(s===8)note(hz(r+7),t,e*8,.08,'sine',300);
+  if(s%4===2)note(hz(r+[31,34,36,38][(s>>2)+(bar%2)&3]),t,e*6,.035,'sine',3000);
+  if(bar%4>1&&(s===0||s===6))note(hz(r+(s?34:36)),t,e*7,.04,'sawtooth',800);
+  if(s===0)drum(t,.3,100,.6);
+  if(s===8)drum(t,.05,6000,.25)}}];
 let song=-1;
 function schedule(until=ac.currentTime+.3){
- const f=P[watch?0:ME]?.f||0;if(f!==song){song=f;beat=0}
+ const f=$('menu').hidden?P[watch?0:ME]?.f||0:3;if(f!==song){song=f;beat=0}
  const k=SONGS[f],e=60/k.bpm/4;
  while(next<until){
   const s=beat%16,bar=(beat/16|0)%8;k.play(s,bar,k.roots[bar],next,e);
   next+=e;beat++;
  }
 }
+let muted=false;
+const startMusic=()=>{if(!timer&&!muted)music()};
 function music(){
+ muted=!!timer;
  if(timer){clearInterval(timer);timer=null}
  else{
   audio();next=ac.currentTime+.05;timer=setInterval(()=>schedule(),80);
  }
  $('music').textContent=timer?'Music off (M)':'Music on (M)';
+ $('menuMusic').textContent=timer?'Music off':'Music on';
 }
-$('music').onclick=music;
+$('music').onclick=$('menuMusic').onclick=music;
+// browsers only allow sound after a click or key press, so the lobby music starts on the first one
+for(const ev of['pointerdown','keydown'])addEventListener(ev,e=>{if(!$('menu').hidden&&e.target.id!=='menuMusic')startMusic()});
 function toggleFx(){fx=!fx;$('sound').textContent=fx?'Effects off (E)':'Effects on (E)'}
 $('sound').onclick=toggleFx;
 const MM=320;
@@ -1113,7 +1205,8 @@ function loop(t){
  requestAnimationFrame(loop); // booked first, so an error below can't freeze the game
  try{
  const dt=Math.min(.05,(t-(last||t))/1000);last=t;
- if(guest){shots=shots.filter(s=>(s[5]-=dt)>0);smooth()}else if(!paused){if(!over)step(dt);else shots=shots.filter(s=>(s[5]-=dt)>0)}
+ if(guest){shots=shots.filter(s=>(s[5]-=dt)>0);smooth()}else if(!paused){if(!over){ // fast forward runs extra steps, stopping early if the computer can't keep up
+   canFF=humansOut();if(!canFF)speed=1;const t0=performance.now();for(let n=0;n<speed&&!over;n++){step(dt);if(performance.now()-t0>30)break}}else shots=shots.filter(s=>(s[5]-=dt)>0)}
  if(!guest&&roomCode&&$('menu').hidden)broadcast(t);
  draw();
   if(t-hudAt>200){hudAt=t;minimap();hud();hudExtras()}
@@ -1134,7 +1227,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<8;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.11';
+const VERSION='1.15';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
@@ -1165,7 +1258,7 @@ function measure(t){
  if(!$('menu').hidden||!entry){meter.at=t;meter.prev=t;meter.frames=0;return}
  meter.frames++;if(meter.prev)meter.worst=Math.max(meter.worst,t-meter.prev);meter.prev=t;
  const secs=(t-meter.at)/1000;if(secs<10)return;
- let line=`clock ${Math.round(clock)}s · ${(meter.frames/secs).toFixed(0)} fps · worst frame ${Math.round(meter.worst)}ms · units ${U.length} · effects ${shots.length} · quality ${quality.toFixed(2)}${paused?' · paused':''}`;
+ let line=`clock ${Math.round(clock)}s · ${(meter.frames/secs).toFixed(0)} fps · worst frame ${Math.round(meter.worst)}ms · units ${U.length} · effects ${shots.length} · quality ${quality.toFixed(2)}${paused?' · paused':''}${speed>1?` · speed ${speed}x`:''}`;
  if(guest)line+=` · updates ${(meter.got/secs).toFixed(1)}/s · ${(meter.bytes/secs/1000).toFixed(0)} KB/s · longest wait ${Math.round(meter.gap)}ms`;
  else if(roomCode)line+=` · sent ${(meter.sent/secs).toFixed(1)}/s · ${(meter.bytes/secs/1000).toFixed(0)} KB/s · failed sends ${meter.fails}`;
  const rep=Object.entries(seen).filter(([,n])=>n>1).map(([m,n])=>`${n}x ${m.split('\n')[0]}`);if(rep.length)line+=` · repeated errors: ${rep.join('; ')}`;
@@ -1224,6 +1317,8 @@ function shareLobby(){
  drawLobby(list);post({t:'lobby',list});
 }
 function apply(i,m){
+ if(m.c==='truce'){if(P[i])truce(P[i],m.to);return}
+ if(m.c==='speed'){if(P[i]&&humansOut())speed=speed<4?speed*2:1;return} // for spectators
  const p=P[i];if(!p||p.dead)return;
  if(m.c==='mass'){if(B[m.i])mass(p,B[m.i]);else p.rally=null}
  else if(m.c==='recall'){release(p);recall(p)}
@@ -1261,7 +1356,7 @@ function startGame(){
  FACS=Array.from({length:NP},(_,i)=>i<humans.length?real(String(humans[i])):(turn+i)%3);
  $('menu').hidden=true;reset(Number($('len').value),null,$('win').value==='points');
  if(roomCode)post({t:'start',seats,n:NP,scale,order:order(),names:NAME,home:HOME,points:!!goal,facs:FACS});
- startLog(roomCode?'host':'solo');if(!timer)music();
+ startLog(roomCode?'host':'solo');startMusic();
 }
 // units travel as 8 bytes each: id, x, y, type (+held), owner and heading
 let nid=0,seq=0,inFlight=0;
@@ -1281,7 +1376,7 @@ function broadcast(t){
  const r=Math.round,r2=v=>Math.round(v*100)/100;
  post({t:'s',n:++seq,paused,winner,over:!!over,
   names:NAME,p:P.map(p=>[p.score,r(p.hp),p.dead?1:0,B.indexOf(p.rally),r(p.sx),r(p.sy),p.ships.map(s=>[r(s.x),r(s.y),s.to&&s.to.map(r)]),p.place,[r(p.sh),p.due,p.up,r2(p.q),r2(p.w),r2(p.rushT)]]),
-  x:{cp:CP.map(c=>c.o),z:zaps.map(z=>[r(z.x),r(z.y),z.p,r2(z.t),z.r]),lead:lead?lead.i:-1,news,newsT:r2(newsT),clock:r2(clock)},
+  x:{truce:P.map(p=>[p.ally,p.offer,r2(p.breakT)]),kills:P.map(p=>p.kills||0),speed,ff:canFF,cp:CP.map(c=>c.o),z:zaps.map(z=>[r(z.x),r(z.y),z.p,r2(z.t),z.r]),lead:lead?lead.i:-1,news,newsT:r2(newsT),clock:r2(clock)},
   u:packUnits(),
   f:fresh.map(s=>[r(s[0]),r(s[1]),r(s[2]),r(s[3]),s[4],r2(s[5]),s[6],s[7]])}).finally(()=>inFlight--);
 }
@@ -1295,7 +1390,7 @@ function smooth(){
 let seated=false;
 function onStart(m){
  ME=m.seats[mySlot];if(ME===undefined)return;
- seated=true;glide={at:0,gap:130,n:0};paint(m.order,m.names.map(clean));NP=m.n;FACS=m.facs||[];watch=false;document.body.classList.remove('watch');$('menu').hidden=true;reset(m.scale,m.home,m.points);if(!timer)music();startLog('friend');
+ seated=true;glide={at:0,gap:130,n:0};paint(m.order,m.names.map(clean));NP=m.n;FACS=m.facs||[];watch=false;document.body.classList.remove('watch');$('menu').hidden=true;reset(m.scale,m.home,m.points);startMusic();startLog('friend');
 }
 function onState(m){
  if(!seated||m.n<=glide.n)return; // late arrivals are dropped
@@ -1303,7 +1398,7 @@ function onState(m){
  const was=new Map(U.map(u=>[u.id,u])),ships=P.map(p=>p.ships);
  paused=m.paused;NAME=m.names.map(clean);winner=m.winner;over=m.over?'over':'';
  m.p.forEach(([score,hp,dead,rally,sx,sy,ships,place,[sh,due,up,q,w,rushT]],i)=>Object.assign(P[i],{sh,due,up,q,w,rushT,score,place,hp,dead:!!dead,rally:rally<0?null:B[rally],sx,sy,ships:ships.map(([x,y,to],j)=>{const o=P[i].ships[j];return{x:o.x,y:o.y,x0:o.x,y0:o.y,x1:x,y1:y,to}})}));
- m.x.cp.forEach((o,i)=>CP[i].o=o);zaps=m.x.z.map(([x,y,p,t,r])=>({x,y,p,t,r}));lead=P[m.x.lead]||null;news=m.x.news;newsT=m.x.newsT;clock=m.x.clock;
+ m.x.truce.forEach(([ally,offer,breakT],i)=>Object.assign(P[i],{ally,offer,breakT}));m.x.kills.forEach((k,i)=>P[i].kills=k);speed=m.x.speed;canFF=m.x.ff;m.x.cp.forEach((o,i)=>CP[i].o=o);zaps=m.x.z.map(([x,y,p,t,r])=>({x,y,p,t,r}));lead=P[m.x.lead]||null;news=m.x.news;newsT=m.x.newsT;clock=m.x.clock;
  const raw=atob(m.u),d=new DataView(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer);
  U=[];for(let o=0;o<raw.length;o+=8){const id=d.getUint16(o),x=d.getUint16(o+2),y=d.getUint16(o+4),k=d.getUint8(o+6),m2=d.getUint8(o+7),old=was.get(id),x0=old?old.x:x,y0=old?old.y:y;
   U.push({id,p:P[m2>>4]||N,k:T[k&127]||MK,x:x0,y:y0,x0,y0,x1:x,y1:y,a:(m2&15)*Math.PI/8,hold:k>>7})}
