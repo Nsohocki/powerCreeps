@@ -79,6 +79,12 @@ IF IT LAGS
 - Fewer computer players means fewer units and less data to send.
 
 
+REPORTING A PROBLEM
+Click "Save game log" (or "Copy game log") under the map or on the start menu.
+It holds the last few games, including player names. For lag, get the log from
+both the host's computer and the friend's.
+
+
 GOOD TO KNOW
 
 - The host's game tab must stay visible. If the host minimizes it or switches
