@@ -73,7 +73,9 @@ body.guest :is(#menu label:has(#bots,#len,#win),#start,#host,#menu hr,#code,#joi
 #hud .note{min-height:3em;margin-top:6px;font-size:13px;line-height:1.5}
 #legend em{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1px;max-width:41px}
 #legend p.key{margin:4px 0;font-size:11px}#legend p.key svg{vertical-align:-2px}
-#evo{position:absolute;left:50%;transform:translate(-50%,-100%);z-index:6;display:flex;gap:14px;align-items:center;background:#0e1626ee;border:2px solid;padding:10px 20px;pointer-events:none;white-space:nowrap}
+#notes{position:absolute;left:0;right:0;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#news{max-width:92%;background:#050a18cc;color:#ffd84a;font-size:clamp(15px,1.8vw,24px);font-weight:700;text-align:center;padding:6px 16px}#news[hidden]{display:none}
+#evo{display:flex;gap:14px;align-items:center;background:#0e1626ee;border:2px solid;padding:10px 20px;white-space:nowrap}
 #evo[hidden]{display:none}#evo b{display:block;font-size:22px}#evo small{display:block;color:var(--mute)}
 #truce{margin-top:8px;border:1px solid #6ea8ff66;background:#ffffff08;padding:8px}#truce:empty{display:none}#truce>b{color:#ffd84a}#truce>div{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
 #truce button{display:flex;gap:4px;align-items:center;margin:0;padding:3px 6px;font-size:12px;border-width:1px;min-width:0}
@@ -117,7 +119,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <main>
 <h1>powerCreeps <small class="ver"></small></h1>
 <div id="wrap"><aside id="legend" aria-label="Unit legend"></aside><section><canvas id="c" width="1440" height="1440" aria-label="Battlefield"></canvas>
-<div id="evo" role="status" hidden></div>
+<div id="notes"><div id="news" role="status" hidden></div><div id="evo" role="status" hidden></div></div>
 <div id="up" hidden><b id="upTitle">Upgrade ready</b><br><button id="u0"></button><button id="u1"></button><button id="u2"></button></div>
 <button id="zin">Zoom in</button><button id="zout">Zoom out</button><button id="sound">Effects off (E)</button><button id="music">Music on (M)</button><button id="s0">Ship 1 (1)</button><button id="s1">Ship 2 (2)</button><button id="s2">Both ships (3)</button><br><button id="patrol">Patrol (T)</button><button id="recall">Fall back (F)</button><button id="pause">Pause (Space)</button><button id="ff" hidden>Fast forward (X)</button><button id="new">New game</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button><button id="hold">Hold position (H)</button><button id="release">Release held (G)</button><button id="strike">Orbital strike (Q)</button><button id="rush">Speed burst (W)</button>
 <details id="help" open><summary>How to play</summary>
@@ -559,11 +561,8 @@ function draw(){
   g.save();g.setTransform(1,0,0,1,0,0);const w=cv.width,h=cv.height,gr=g.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,w*.75);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000a');g.fillStyle=gr;g.fillRect(0,0,w,h);g.restore()}
  for(const q of zaps){if(q.p===8&&q.t>2)continue;g.strokeStyle=(q.p===8?'#ff9a3c':COL[q.p]);g.lineWidth=4;g.setLineDash([12,8]);g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.stroke();g.setLineDash([])}
  if(strikeArm){const p=P[ME];g.strokeStyle='#ffd84a';g.lineWidth=5;g.setLineDash([24,14]);g.beginPath();g.arc(p.x,p.y,RANGE,0,7);g.stroke();g.setLineDash([])}
- if(newsT>0){ // measured in screen pixels from the top of the map, under the upgrade panel if it's open
-  const px=cv.width/(cv.clientWidth||cv.width)/view(),top=vy-cv.height/2/view(),panel=$('up').hidden?0:$('up').offsetHeight+10;
-  const size=Math.max(15,Math.min(26,cv.clientWidth/36)),y=top+(panel+34)*px,max=cv.width/view()*.94;
-  g.font=`700 ${size*px}px "Chakra Petch",sans-serif`;g.textAlign='center';g.textBaseline='middle';
-  g.lineWidth=5*px;g.strokeStyle='#000c';g.strokeText(news,vx,y,max);g.fillStyle='#ffd84a';g.fillText(news,vx,y,max)}
+ {const box=document.getElementById('news'),show=newsT>0&&document.getElementById('menu').hidden,mid=cv.offsetTop+cv.offsetHeight/2+'px',all=document.getElementById('notes');
+  if(box.hidden===show)box.hidden=!show;if(show&&box.textContent!==news)box.textContent=news;if(all.style.top!==mid)all.style.top=mid}
  if(over||paused){text(over?(!watch&&winner===ME?'You win':NAME[winner]+' wins'):'Paused',vx,vy,150/z)}
 }
 // ---- space visuals ----
@@ -927,7 +926,7 @@ const roleOf=u=>[u[7]?'flies':'',u[9]?'splash':'',u[5]<=65&&!u[9]?'short range':
 function evolved(t){
  const p=P[ME],u=T[t],name=uname(u,p.f),pow=power_(p),e=$('evo');
  e.innerHTML=`<svg width="54" height="54" viewBox="-12 -12 24 24" aria-hidden="true"><path d="${ICON[name]}" fill="${COL[ME]}" stroke="#fff" stroke-width=".6" fill-rule="evenodd"/></svg><div><small>${pow?'Power up!':'You evolved!'}</small><b>${name}${pow?' +'+pow:''}</b><small>Stage ${t+1} · ${roleOf(u)}</small></div>`;
- e.style.borderColor=COL[ME];e.style.top=(cv.offsetTop+cv.offsetHeight-14)+'px';e.hidden=false;
+ e.style.borderColor=COL[ME];e.hidden=false;
  clearTimeout(evoTimer);evoTimer=setTimeout(()=>e.hidden=true,3500);
 }
 // faction badges: hexagon = Legion, claws = Brood, diamond = Radiant
@@ -978,6 +977,7 @@ function truceButtons(){
  }
  if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html}
 }
+if(matchMedia('(max-width:700px)').matches)document.getElementById('wrap').after(document.getElementById('help'));
 document.getElementById('truce').onclick=e=>{const b=e.target.closest('button');if(b)cmd({c:'truce',to:+b.dataset.to})};
 // no browser right-click menu over the game; text boxes keep theirs for copy and paste
 addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
@@ -1227,7 +1227,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<8;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.15';
+const VERSION='1.16';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
@@ -1355,7 +1355,7 @@ function startGame(){
  const humans=watch?[]:[$('faction').value,...slots.map(s=>facs[s])];
  FACS=Array.from({length:NP},(_,i)=>i<humans.length?real(String(humans[i])):(turn+i)%3);
  $('menu').hidden=true;reset(Number($('len').value),null,$('win').value==='points');
- if(roomCode)post({t:'start',seats,n:NP,scale,order:order(),names:NAME,home:HOME,points:!!goal,facs:FACS});
+ if(roomCode)post({t:'start',seats,n:NP,scale,order:order(),names:NAME,home:HOME,points:!!goal,facs:FACS,v:VERSION});
  startLog(roomCode?'host':'solo');startMusic();
 }
 // units travel as 8 bytes each: id, x, y, type (+held), owner and heading
@@ -1390,7 +1390,7 @@ function smooth(){
 let seated=false;
 function onStart(m){
  ME=m.seats[mySlot];if(ME===undefined)return;
- seated=true;glide={at:0,gap:130,n:0};paint(m.order,m.names.map(clean));NP=m.n;FACS=m.facs||[];watch=false;document.body.classList.remove('watch');$('menu').hidden=true;reset(m.scale,m.home,m.points);startMusic();startLog('friend');
+ seated=true;glide={at:0,gap:130,n:0};paint(m.order,m.names.map(clean));NP=m.n;FACS=m.facs||[];watch=false;document.body.classList.remove('watch');$('menu').hidden=true;reset(m.scale,m.home,m.points);startMusic();startLog('friend');if(m.v!==VERSION){alert(`Your page is v${VERSION} but the host has v${m.v}. Reload the page and join again.`)}
 }
 function onState(m){
  if(!seated||m.n<=glide.n)return; // late arrivals are dropped
