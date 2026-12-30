@@ -1134,7 +1134,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<8;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.10';
+const VERSION='1.11';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
@@ -1238,6 +1238,15 @@ function apply(i,m){
  }
 }
 function cmd(m){if(guest)post(m);else if(!over&&!paused)apply(ME,m)}
+// people and computer players share 8 seats; "just watch" needs a lobby with no friends in it
+let wantBots=null;
+function limitBots(){
+ const sel_=$('bots'),friends=slots.length,max=7-friends;
+ wantBots??=sel_.value;
+ for(const o of sel_.options)o.disabled=o.value==='8'?friends>0:+o.value>max;
+ sel_.value=sel_.options[sel_.selectedIndex=[...sel_.options].findIndex(o=>o.value===wantBots)].disabled?String(max):wantBots;
+}
+$('bots').addEventListener('change',()=>wantBots=$('bots').value);
 function startGame(){
  if(needName())return;
  const friends=slots.length;
@@ -1315,7 +1324,7 @@ function connect(query){
    slots=m.slots;
    for(const s in picks)if(+s&&!slots.includes(+s))delete picks[s];
    for(const s of slots)if(picks[s]===undefined)picks[s]=PAL.findIndex((_,c)=>!taken(c,s));
-   sync();shareLobby();say(`Lobby code ${roomCode}. ${slots.length} friend${slots.length===1?'':'s'} joined.`)}
+   limitBots();sync();shareLobby();say(`Lobby code ${roomCode}. ${slots.length} friend${slots.length===1?'':'s'} joined. Room for ${7-slots.length} computer player${slots.length===6?'':'s'}.`)}
   else if(m.t==='colors'){picks=m.picks;renderColors()}
   else if(m.t==='cmd'&&m.cmd.c==='name'){names[m.slot]=clean(m.cmd.v);shareLobby()}
   else if(m.t==='cmd'&&m.cmd.c==='faction'){facs[m.slot]=String(m.cmd.v);shareLobby()}
