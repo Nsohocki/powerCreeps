@@ -1020,7 +1020,7 @@ function loop(t){
  requestAnimationFrame(loop); // booked first, so an error below can't freeze the game
  try{
  const dt=Math.min(.05,(t-(last||t))/1000);last=t;
- if(guest){shots=shots.filter(s=>(s[5]-=dt)>0)}else if(!paused){if(!over)step(dt);else shots=shots.filter(s=>(s[5]-=dt)>0)}
+ if(guest){shots=shots.filter(s=>(s[5]-=dt)>0);smooth()}else if(!paused){if(!over)step(dt);else shots=shots.filter(s=>(s[5]-=dt)>0)}
  if(!guest&&roomCode&&$('menu').hidden)broadcast(t);
  draw();
   if(t-hudAt>200){hudAt=t;minimap();hud();hudExtras()}
@@ -1094,27 +1094,50 @@ function startGame(){
  if(roomCode)post({t:'start',seats,n:NP,scale,order:order(),names:NAME,home:HOME,points:!!goal,facs:FACS});
  if(!timer)music();
 }
+// units travel as 8 bytes each: id, x, y, type (+held), owner and heading
+let nid=0,seq=0,inFlight=0;
+function packUnits(){
+ const d=new DataView(new ArrayBuffer(U.length*8));
+ U.forEach((u,i)=>{const o=i*8,k=T.indexOf(u.k),dir=Math.round((u.a??-1.571)/(Math.PI/8))&15;
+  if(u.id===undefined)u.id=nid++&65535;
+  d.setUint16(o,u.id);d.setUint16(o+2,Math.max(0,u.x));d.setUint16(o+4,Math.max(0,u.y));d.setUint8(o+6,(k<0?127:k)|(u.hold?128:0));d.setUint8(o+7,u.p.i<<4|dir)});
+ const bytes=new Uint8Array(d.buffer);let t='';for(let i=0;i<bytes.length;i+=8192)t+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ return btoa(t);
+}
 function broadcast(t){
- if(sending||t-sentAt<100)return;
- sentAt=t;sending=true;
- const fresh=shots.filter(s=>!s.sent).slice(0,150);shots.forEach(s=>s.sent=true);
- post({t:'s',paused,winner,over:!!over,
-  names:NAME,p:P.map(p=>[p.score,Math.round(p.hp),p.dead?1:0,B.indexOf(p.rally),Math.round(p.sx),Math.round(p.sy),p.ships.map(s=>[Math.round(s.x),Math.round(s.y),s.to&&s.to.map(Math.round)]),p.place,[Math.round(p.sh),p.due,p.up,p.q,p.w,p.rushT]]),
-  x:{cp:CP.map(c=>c.o),z:zaps.map(z=>[Math.round(z.x),Math.round(z.y),z.p,z.t,z.r]),lead:lead?lead.i:-1,news,newsT,clock},
-  u:U.flatMap(u=>[u.p.i,T.indexOf(u.k),Math.round(u.x),Math.round(u.y),Math.round((u.a??-1.571)*10),u.hold?1:0]),
-  f:fresh.map(s=>s.slice(0,8))}).finally(()=>sending=false);
+ // a few updates may be on the way at once, so a slow connection doesn't halve the rate
+ if(inFlight>=3||t-sentAt<110)return;
+ sentAt=t;inFlight++;
+ const fresh=shots.filter(s=>!s.sent).slice(0,70);shots.forEach(s=>s.sent=true);
+ const r=Math.round,r2=v=>Math.round(v*100)/100;
+ post({t:'s',n:++seq,paused,winner,over:!!over,
+  names:NAME,p:P.map(p=>[p.score,r(p.hp),p.dead?1:0,B.indexOf(p.rally),r(p.sx),r(p.sy),p.ships.map(s=>[r(s.x),r(s.y),s.to&&s.to.map(r)]),p.place,[r(p.sh),p.due,p.up,r2(p.q),r2(p.w),r2(p.rushT)]]),
+  x:{cp:CP.map(c=>c.o),z:zaps.map(z=>[r(z.x),r(z.y),z.p,r2(z.t),z.r]),lead:lead?lead.i:-1,news,newsT:r2(newsT),clock:r2(clock)},
+  u:packUnits(),
+  f:fresh.map(s=>[r(s[0]),r(s[1]),r(s[2]),r(s[3]),s[4],r2(s[5]),s[6],s[7]])}).finally(()=>inFlight--);
+}
+// friends glide units and ships from where they are to where the host says
+let glide={at:0,gap:130,n:0};
+function smooth(){
+ const k=Math.min(1,(performance.now()-glide.at)/glide.gap);
+ for(const u of U){u.x=u.x0+(u.x1-u.x0)*k;u.y=u.y0+(u.y1-u.y0)*k}
+ for(const p of P)for(const s of p.ships)if(s.x1!==undefined){s.x=s.x0+(s.x1-s.x0)*k;s.y=s.y0+(s.y1-s.y0)*k}
 }
 let seated=false;
 function onStart(m){
  ME=m.seats[mySlot];if(ME===undefined)return;
- seated=true;paint(m.order,m.names.map(clean));NP=m.n;FACS=m.facs||[];watch=false;document.body.classList.remove('watch');$('menu').hidden=true;reset(m.scale,m.home,m.points);if(!timer)music();
+ seated=true;glide={at:0,gap:130,n:0};paint(m.order,m.names.map(clean));NP=m.n;FACS=m.facs||[];watch=false;document.body.classList.remove('watch');$('menu').hidden=true;reset(m.scale,m.home,m.points);if(!timer)music();
 }
 function onState(m){
- if(!seated)return;
+ if(!seated||m.n<=glide.n)return; // late arrivals are dropped
+ const now=performance.now();if(glide.at)glide.gap+=(Math.max(80,Math.min(450,now-glide.at))-glide.gap)*.2;glide.at=now;glide.n=m.n;
+ const was=new Map(U.map(u=>[u.id,u])),ships=P.map(p=>p.ships);
  paused=m.paused;NAME=m.names.map(clean);winner=m.winner;over=m.over?'over':'';
- m.p.forEach(([score,hp,dead,rally,sx,sy,ships,place,[sh,due,up,q,w,rushT]],i)=>Object.assign(P[i],{sh,due,up,q,w,rushT,score,place,hp,dead:!!dead,rally:rally<0?null:B[rally],sx,sy,ships:ships.map(([x,y,to])=>({x,y,to}))}));
+ m.p.forEach(([score,hp,dead,rally,sx,sy,ships,place,[sh,due,up,q,w,rushT]],i)=>Object.assign(P[i],{sh,due,up,q,w,rushT,score,place,hp,dead:!!dead,rally:rally<0?null:B[rally],sx,sy,ships:ships.map(([x,y,to],j)=>{const o=P[i].ships[j];return{x:o.x,y:o.y,x0:o.x,y0:o.y,x1:x,y1:y,to}})}));
  m.x.cp.forEach((o,i)=>CP[i].o=o);zaps=m.x.z.map(([x,y,p,t,r])=>({x,y,p,t,r}));lead=P[m.x.lead]||null;news=m.x.news;newsT=m.x.newsT;clock=m.x.clock;
- U=[];for(let i=0;i<m.u.length;i+=6)U.push({p:P[m.u[i]]||N,k:T[m.u[i+1]]||MK,x:m.u[i+2],y:m.u[i+3],a:m.u[i+4]/10,hold:m.u[i+5]});
+ const raw=atob(m.u),d=new DataView(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer);
+ U=[];for(let o=0;o<raw.length;o+=8){const id=d.getUint16(o),x=d.getUint16(o+2),y=d.getUint16(o+4),k=d.getUint8(o+6),m2=d.getUint8(o+7),old=was.get(id),x0=old?old.x:x,y0=old?old.y:y;
+  U.push({id,p:P[m2>>4]||N,k:T[k&127]||MK,x:x0,y:y0,x0,y0,x1:x,y1:y,a:(m2&15)*Math.PI/8,hold:k>>7})}
  for(const s of m.f){shots.push(s);const type=s[6];sfx(type)}
 }
 function connect(query){

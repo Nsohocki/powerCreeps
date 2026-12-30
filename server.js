@@ -3,7 +3,8 @@ const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'
 const PORT=Number(process.env.PORT)||3000;
 const rooms=new Map(),clients=new Map(); // code -> room, token -> client
 
-const push=(c,msg)=>{ if(c.res.writableLength<1e6||msg.t!=='s')c.res.write(`data: ${JSON.stringify(msg)}\n\n`); };
+// a guest who falls behind skips game updates instead of queueing seconds of old ones
+const push=(c,msg)=>{ if(c.res.writableLength<6e4||msg.t!=='s')c.res.write(`data: ${JSON.stringify(msg)}\n\n`); };
 const roster=room=>push(room.host,{t:'roster',slots:[...room.guests.keys()].sort()});
 function newCode(){
   let c;

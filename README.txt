@@ -70,6 +70,15 @@ OPTION B: TAILSCALE (runs from your computer)
 The free Personal plan is for non-commercial use.
 
 
+IF IT LAGS
+- Same Wi-Fi? Don't use Render. Run start.bat / start.command and have them
+  open the "Friends on your Wi-Fi" address. It's much faster.
+- Keep the host's game tab visible, and close other heavy tabs and apps on
+  the host computer.
+- On Render, pick the region nearest you when you create the service.
+- Fewer computer players means fewer units and less data to send.
+
+
 GOOD TO KNOW
 
 - The host's game tab must stay visible. If the host minimizes it or switches
