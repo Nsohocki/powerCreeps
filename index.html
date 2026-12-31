@@ -41,8 +41,19 @@ body.watch :is(#pads,#radar>b,#radar>small,#s0,#s1,#s2,#patrol,#recall){display:
 #menu select,#menu input{font:inherit}
 html{scrollbar-gutter:stable}
 #wrap section{position:relative}
-#up{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;background:#0e1626ee;border:2px solid #ffd84a;padding:8px 12px;text-align:center;width:max-content;max-width:96%}#up[hidden]{display:none}
-#up button{margin:6px 4px 0;font-size:13px}
+#count{position:fixed;z-index:7;transform:translate(-50%,-50%);pointer-events:none;text-align:center;text-shadow:0 0 12px #000,0 0 4px #000}#count[hidden]{display:none}
+#count b{display:block;font-size:110px;line-height:1;color:#ffd84a}#count small{display:block;font-size:17px;white-space:nowrap}
+#notes{max-width:340px;margin:10px auto 0;text-align:left;font-size:13px;line-height:1.4;border:1px solid #6ea8ff44;background:#ffffff08;padding:8px 12px}
+#notes summary{cursor:pointer;font-weight:700;color:#ffd84a}#notes ul{margin:6px 0 0;padding-left:18px}#notes li{margin:3px 0}
+#notes kbd{font:inherit;font-size:12px;border:1px solid var(--mute);border-radius:3px;padding:0 5px}
+#opts{position:fixed;inset:0;z-index:30;background:#060a12b3;display:flex;align-items:center;justify-content:center;overflow:auto}#opts[hidden]{display:none}
+#opts>div{margin:auto;width:min(340px,92vw);box-sizing:border-box;background:#0e1626;border:1px solid #6ea8ff88;padding:16px 18px;text-align:center}
+#opts h2{margin:0 0 10px}#opts p{margin:10px 0}#opts button{margin:3px}#opts .note{color:var(--mute);font-size:13px}
+#opts label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:14px 0;text-align:left}#opts input{grid-column:1;width:100%}
+#hudL,#hudR{position:fixed;z-index:6;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}#hudL[hidden],#hudR[hidden]{display:none}
+#hudR{pointer-events:none}
+#up{display:flex;flex-direction:column;gap:5px;background:#0e1626d9;border:2px solid #ffd84a;padding:8px;font-size:13px;text-align:center}#up[hidden]{display:none}
+#up button{margin:0;padding:6px;font-size:12px;border-width:1px;line-height:1.35}
 body.watch :is(#up,#strike,#rush,#hold,#release){display:none}
 body.solo .savelog{display:none}
 body.solo :is(#host,#join,#code,#lobby,#players,#menu hr){display:none}
@@ -73,10 +84,9 @@ body.guest :is(#menu label:has(#bots,#len,#win),#start,#host,#menu hr,#code,#joi
 #hud .note{min-height:3em;margin-top:6px;font-size:13px;line-height:1.5}
 #legend em{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1px;max-width:41px}
 #legend p.key{margin:4px 0;font-size:11px}#legend p.key svg{vertical-align:-2px}
-#notes{position:absolute;left:0;right:0;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
-#news{max-width:92%;background:#050a18cc;color:#ffd84a;font-size:clamp(15px,1.8vw,24px);font-weight:700;text-align:center;padding:6px 16px}#news[hidden]{display:none}
-#evo{display:flex;gap:14px;align-items:center;background:#0e1626ee;border:2px solid;padding:10px 20px;white-space:nowrap}
-#evo[hidden]{display:none}#evo b{display:block;font-size:22px}#evo small{display:block;color:var(--mute)}
+#feed{display:flex;flex-direction:column;gap:5px}#feed div{background:#050a18bf;border-right:3px solid #ffd84a;color:#ffe58a;font-size:12.5px;line-height:1.35;padding:5px 8px;text-align:right}
+#evo{display:flex;gap:8px;align-items:center;background:#0e1626e6;border:2px solid;padding:7px 8px;font-size:13px}#evo svg{flex:none;width:36px;height:36px}
+#evo[hidden]{display:none}#evo b{display:block;font-size:15px}#evo small{display:block;color:var(--mute)}
 #truce{margin-top:8px;border:1px solid #6ea8ff66;background:#ffffff08;padding:8px}#truce:empty{display:none}#truce>b{color:#ffd84a}#truce>div{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
 #truce button{display:flex;gap:4px;align-items:center;margin:0;padding:3px 6px;font-size:12px;border-width:1px;min-width:0}
 #truce span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#truce em{margin-left:auto;font-style:normal;color:var(--mute);white-space:nowrap}
@@ -99,7 +109,14 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <p><input id="code" maxlength="4" placeholder="Code" aria-label="Lobby code" size="6"> <button id="join">Join lobby</button></p>
 <p id="lobby" role="status"></p>
 <ul id="players" aria-label="Players in the lobby"></ul>
-<p><button id="menuMusic">Music on</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
+<p><button id="menuMusic">Music on</button><button id="menuVol">Volume (Esc)</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
+<details id="notes" open><summary>What's new in v1.18</summary><ul>
+<li>5-second "get ready" countdown at the start of every game.</li>
+<li>New <kbd>Esc</kbd> menu with music and effects volume sliders, New game and the game log.</li>
+<li>Upgrade choices sit on the left of your view; messages and your evolve card sit on the right.</li>
+<li>The page no longer scrolls while you zoom. Pause or open the menu to scroll.</li>
+<li>Zoom buttons removed: use the mouse wheel.</li>
+</ul></details>
 </div>
 <aside id="brief" aria-label="About the game">
 <h2>Welcome to powerCreeps</h2>
@@ -115,13 +132,24 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <dl><dt>Army selector</dt><dd>The minimap on the right. Drag the worker (the square in your color) onto a beacon to send your army there (<kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd>)</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Select ship 1, ship 2 or both</dd><dt>Left or right click</dt><dd>Both do the same: click a ship to select it, then click the map to move it</dd><dt><kbd>T</kbd></dt><dd>Patrol: then click the far point</dd><dt><kbd>H</kbd> <kbd>G</kbd></dt><dd>Hold units at beacons, release them</dd><dt><kbd>F</kbd></dt><dd>Fall back</dd><dt><kbd>Q</kbd> <kbd>W</kbd></dt><dd>Orbital strike (click near your bunker), speed burst</dd><dt><kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></dt><dd>Pick an upgrade when one is ready</dd><dt>Drag the map</dt><dd>Look around</dd><dt>Scroll wheel</dt><dd>Zoom toward the cursor</dd><dt>Minimap</dt><dd>Drag the worker or tap a beacon to send your army; tap empty space to move the camera</dd><dt><kbd>Space</kbd> <kbd>E</kbd> <kbd>M</kbd></dt><dd>Pause, effects, music</dd></dl>
 </aside>
 </div></div>
+<div id="opts" role="dialog" aria-modal="true" aria-label="Game menu" hidden><div>
+<h2>Menu</h2>
+<button id="resume">Back to the game (Esc)</button>
+<label>Music volume <input id="musicVol" type="range" min="0" max="100"><output id="musicOut"></output></label>
+<label>Effects volume <input id="fxVol" type="range" min="0" max="100"><output id="fxOut"></output></label>
+<p><button id="music">Music on (M)</button><button id="sound">Effects off (E)</button></p>
+<p class="ingame"><button id="pause">Pause game (Space)</button><button id="new">New game</button></p>
+<p><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
+<p class="note"></p>
+</div></div>
 <div id="out" role="dialog" aria-label="Defeated" hidden><b>Your base fell</b><br><button id="keep">Keep watching</button><button id="again">New game</button></div>
 <main>
 <h1>powerCreeps <small class="ver"></small></h1>
 <div id="wrap"><aside id="legend" aria-label="Unit legend"></aside><section><canvas id="c" width="1440" height="1440" aria-label="Battlefield"></canvas>
-<div id="notes"><div id="news" role="status" hidden></div><div id="evo" role="status" hidden></div></div>
-<div id="up" hidden><b id="upTitle">Upgrade ready</b><br><button id="u0"></button><button id="u1"></button><button id="u2"></button></div>
-<button id="zin">Zoom in</button><button id="zout">Zoom out</button><button id="sound">Effects off (E)</button><button id="music">Music on (M)</button><button id="s0">Ship 1 (1)</button><button id="s1">Ship 2 (2)</button><button id="s2">Both ships (3)</button><br><button id="patrol">Patrol (T)</button><button id="recall">Fall back (F)</button><button id="pause">Pause (Space)</button><button id="ff" hidden>Fast forward (X)</button><button id="new">New game</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button><button id="hold">Hold position (H)</button><button id="release">Release held (G)</button><button id="strike">Orbital strike (Q)</button><button id="rush">Speed burst (W)</button>
+<div id="count" role="status" hidden><b></b><small>Get ready: pick a beacon and move your ships</small></div>
+<div id="hudL"><div id="up" hidden><b id="upTitle">Upgrade ready</b><button id="u0"></button><button id="u1"></button><button id="u2"></button></div></div>
+<div id="hudR"><div id="evo" role="status" hidden></div><div id="feed" role="log" aria-label="Game messages"></div></div>
+<button id="s0">Ship 1 (1)</button><button id="s1">Ship 2 (2)</button><button id="s2">Both ships (3)</button><br><button id="patrol">Patrol (T)</button><button id="recall">Fall back (F)</button><button id="ff" hidden>Fast forward (X)</button><button id="hold">Hold position (H)</button><button id="release">Release held (G)</button><button id="strike">Orbital strike (Q)</button><button id="rush">Speed burst (W)</button><button id="gear">Menu (Esc)</button>
 <details id="help" open><summary>How to play</summary>
 <div class="cards">
 <div><h3>Goal</h3><ul><li>Be the last player with a bunker standing.</li><li>With the points option, reaching the target above the scoreboard wins too.</li><li>Kills raise your score and evolve what you spawn.</li></ul></div>
@@ -133,7 +161,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <div><h3>Truces</h3><ul><li>Offer one under the scoreboard. It starts when the other player accepts, and allies can’t hurt each other.</li><li>One ally at a time. Either side can end it, with 5 seconds’ notice.</li><li>All truces end when two players are left.</li></ul></div>
 <div><h3>Scoring bonuses</h3><ul><li><b>Control points ◆:</b> every beacon that isn’t a starting base. Have the most units there, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points.</li><li><b>Leader bounty:</b> units of the leader (★) are worth 50% more.</li><li><b>Bunker kill:</b> the last hit earns 100,000 points plus a quarter of the owner’s score.</li><li><b>Voidbeast:</b> 25,000 points for the last hit.</li></ul></div>
 <div><h3>Stages and events</h3><ul><li>100 stages. After the last, every 1.5 million points adds 30% more health and damage to new units.</li><li>Legion, Brood and Radiant look and sound different but are equally strong. Computer players get a mix.</li><li>Watch for asteroid showers and the Voidbeast.</li></ul></div>
-<div><h3>Mouse and sound</h3><ul><li>Left and right click do the same thing.</li><li>Drag the map to look around.</li><li>Scroll or use the zoom buttons to zoom.</li><li><kbd>Space</kbd> pauses. <kbd>E</kbd> toggles effects, <kbd>M</kbd> music.</li></ul></div>
+<div><h3>Mouse and sound</h3><ul><li>Left and right click do the same thing.</li><li>Drag the map to look around.</li><li>Scroll the mouse wheel over the map to zoom. The page only scrolls while the game is paused or the menu is open.</li><li><kbd>Esc</kbd> opens the menu: volume, new game and the game log.</li><li><kbd>Space</kbd> pauses. <kbd>E</kbd> toggles effects, <kbd>M</kbd> music.</li></ul></div>
 </div><div class="guide"></div></details>
 </section><aside id="sel" aria-label="Army selector"><div id="hud"><div id="me"></div><div id="them"></div><div id="truce"></div></div><div id="radar"><b>Army selector</b><div id="scope"><canvas id="mm" width="640" height="640" aria-label="Minimap"></canvas><div id="pads"></div></div><small>Drag the worker onto a beacon, or tap one. The middle is off. Tap empty space to move the camera.</small></div></aside></div>
 </main>
@@ -185,7 +213,9 @@ const MILES=[15000,60000,160000,320000,600000,1000000,1600000,2500000,3800000,55
 const SHIELD=p=>10000+5000*p.up[2];
 const RANGE=400,inRange=(p,x,y)=>Math.hypot(x-p.x,y-p.y)<=RANGE; // strikes only reach around your own bunker
 let clock=0,CP=[],zaps=[],lead=null,news='',newsT=0,eventT=0,cpT=0,strikeArm=false;
-function say2(t){news=t;newsT=4;logLine('event: '+t)}
+let feedList=[],count=0,shownCount=0,goUntil=0;
+const feed=text=>{feedList.push({text,at:performance.now()});feedList=feedList.slice(-4)};
+function say2(t){news=t;newsT=4;logLine('event: '+t);feed(t)}
 // everything can shoot fliers; the early close-range units get extra reach
 const REACH={Skitter:55,Bladeguard:60,Ravager:65,Scorcher:80};
 T.forEach(u=>{u[8]=1;u[5]=REACH[u[0]]||u[5]});
@@ -249,7 +279,7 @@ function reset(s,home,points){
  P.forEach(p=>p.ships=[-38,38].map(o=>({x:p.sx+o,y:p.sy+o,to:null,from:null})));P.length=NP;winner=-1;
  const open=B.map((b,i)=>i).filter(i=>!HOME.slice(0,NP).includes(i));
  CP=open.map(i=>({i,o:-1})); // every beacon that isn't a starting base
- clock=0;speed=1;canFF=false;zaps=[];lead=null;news='';newsT=0;eventT=60+Math.random()*30;cpT=0;strikeArm=false;COL[8]='#ff3df0';
+ feedList=[];$('opts').hidden=true;count=5;shownCount=0;goUntil=0;clock=0;speed=1;canFF=false;zaps=[];lead=null;news='';newsT=0;eventT=60+Math.random()*30;cpT=0;strikeArm=false;COL[8]='#ff3df0';
  buildPads();setSel(2);legend(P[watch?0:ME].f);shownTier=-1;
  if(!watch)look(P[ME].x,P[ME].y,2.8); // open on your own base
 }
@@ -548,6 +578,22 @@ function shape(x,y,r,n,col,air){
  g.closePath();g.fill();g.stroke();
 }
 function text(s,x,y,size,col='#e4ecf7'){g.fillStyle=col;g.font=`700 ${size}px "Chakra Petch",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)}
+function placeHud(){
+ const L=document.getElementById('hudL'),R=document.getElementById('hudR'),r=cv.getBoundingClientRect(),wide=document.documentElement.clientWidth;
+ const top=Math.max(r.top,0),bottom=Math.min(r.bottom,innerHeight),left=Math.max(r.left,0),right=Math.min(r.right,wide);
+ const off=!document.getElementById('menu').hidden||!document.getElementById('opts').hidden||bottom-top<80;L.hidden=R.hidden=off;
+ const C=document.getElementById('count'),n=Math.ceil(count),now_=performance.now();
+ if(!off&&n!==shownCount){if(!n&&shownCount)goUntil=now_+900;shownCount=n;if(fx&&ac)n?tone('square',520,520,.12,.07):goUntil&&tone('square',1040,1040,.4,.08)}
+ C.hidden=off||!(n||now_<goUntil);
+ if(!C.hidden){const t=String(n||'GO!'),b=C.firstElementChild;if(b.textContent!==t)b.textContent=t;C.lastElementChild.hidden=!n;C.style.left=(left+right)/2+'px';C.style.top=(top+bottom)/2+'px'}
+ if(off)return;
+ const w=Math.round(Math.max(120,Math.min(200,(right-left)*.24)))+'px';
+ for(const [e,side,at] of[[L,'left',left+8],[R,'right',wide-right+8]]){e.style.width=w;e.style[side]=Math.round(at)+'px';
+  const half=e.offsetHeight/2+4;e.style.top=Math.round(Math.max(half,Math.min(innerHeight-half,(top+bottom)/2)))+'px'} // never off the screen
+ const now=performance.now();feedList=feedList.filter(f=>now-f.at<8000);
+ const box=document.getElementById('feed'),key=feedList.map(f=>f.at).join();
+ if(box.dataset.k!==key){box.dataset.k=key;box.replaceChildren(...feedList.map(f=>Object.assign(document.createElement('div'),{textContent:f.text})))}
+}
 function draw(){
  scenery();scorches();
  for(const u of [...U].sort((a,b)=>a.k[7]-b.k[7]))icon(u);
@@ -566,8 +612,7 @@ function draw(){
   g.save();g.setTransform(1,0,0,1,0,0);const w=cv.width,h=cv.height,gr=g.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,w*.75);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000a');g.fillStyle=gr;g.fillRect(0,0,w,h);g.restore()}
  for(const q of zaps){if(q.p===8&&q.t>2)continue;g.strokeStyle=(q.p===8?'#ff9a3c':COL[q.p]);g.lineWidth=4;g.setLineDash([12,8]);g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.stroke();g.setLineDash([])}
  if(strikeArm){const p=P[ME];g.strokeStyle='#ffd84a';g.lineWidth=5;g.setLineDash([24,14]);g.beginPath();g.arc(p.x,p.y,RANGE,0,7);g.stroke();g.setLineDash([])}
- {const box=document.getElementById('news'),show=newsT>0&&document.getElementById('menu').hidden,mid=cv.offsetTop+cv.offsetHeight/2+'px',all=document.getElementById('notes');
-  if(box.hidden===show)box.hidden=!show;if(show&&box.textContent!==news)box.textContent=news;if(all.style.top!==mid)all.style.top=mid}
+ placeHud();
  if(over||paused){text(over?(!watch&&winner===ME?'You win':NAME[winner]+' wins'):'Paused',vx,vy,150/z)}
 }
 // ---- space visuals ----
@@ -1005,6 +1050,14 @@ cv.onwheel=e=>{ // keep the point under the cursor in place
  const nz=Math.max(1,Math.min(8,z*(e.deltaY<0?1.15:1/1.15))),k=1/view()-W/(Math.min(cv.width,cv.height)*nz);
  look(vx+px*k,vy+py*k,nz);
 };
+// While a game is live the wheel never scrolls the page. Pause or open the menu (Esc) to scroll.
+addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.target===cv||!$('menu').hidden||!$('opts').hidden||paused||over||watch)return;
+ if(e.target.closest?.('#hudL,#hudR,#count'))return cv.onwheel(e); // panels over the map still zoom it
+ for(let n=e.target;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement) // lists with their own scrollbar still work
+  if(n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY)&&(e.deltaY>0?n.scrollTop+n.clientHeight<n.scrollHeight-1:n.scrollTop>0))return;
+ e.preventDefault();
+},{passive:false});
 cv.onpointerup=e=>{
  const moved=!drag||drag.moved;drag=null;
  if(moved||watch||over||paused)return;
@@ -1041,16 +1094,16 @@ function setArm(v){arm=v;$('patrol').textContent=v?'Click the far patrol point':
 $('patrol').onclick=()=>setArm(!arm);
 $('recall').onclick=()=>cmd({c:'recall'});
 $('pause').onclick=()=>{if(!ME)paused=!paused};
-const openMenu=()=>{$('menu').hidden=false;paused=true};
+const openMenu=()=>{setOpts(false);$('menu').hidden=false;paused=true};
 $('new').onclick=openMenu;
 $('again').onclick=openMenu;
 $('ff').onclick=()=>cmd({c:'speed'});
 $('keep').onclick=()=>{watch=true;document.body.classList.add('watch')};
 $('start').onclick=startGame;
-$('zin').onclick=()=>look(P[ME].sx,P[ME].sy,z*1.5);
-$('zout').onclick=()=>look(vx,vy,z/1.5);
 onkeyup=e=>{if(e.code==='Space'&&$('menu').hidden)e.preventDefault()};
 onkeydown=e=>{
+ if(e.key==='Escape'){e.preventDefault();if(!e.repeat)setOpts($('opts').hidden);return}
+ if(!$('opts').hidden){if(e.key==='m'&&!e.repeat)music();if(e.key==='e'&&!e.repeat)toggleFx();return}
  if(!$('menu').hidden)return;
  const num=/^(Digit|Numpad)[1-8]$/.test(e.code)?+e.code.slice(-1):0;
  if(num&&e.shiftKey&&!e.repeat)choose(P[ME].rally===B[num-1]?-1:num-1);
@@ -1067,10 +1120,14 @@ onkeydown=e=>{
  if(e.key.toLowerCase()==='e'&&!e.repeat)toggleFx();
  if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!ME)paused=!paused}
 };
-let ac,master,timer,beat=0,next=0,fx=true;
+let ac,master,musicBus,fxBus,timer,beat=0,next=0,fx=true;
+const vol={music:70,fx:70};try{Object.assign(vol,JSON.parse(localStorage.getItem('powercreeps-volume')))}catch(e){}
+const level=v=>v/70; // 70 on a slider is the original loudness
 const heard={};
 function audio(){
- if(!ac){ac=new AudioContext();master=ac.createGain();master.gain.value=.6;master.connect(ac.destination)}
+ if(!ac){ac=new AudioContext();master=ac.createGain();master.gain.value=.6;master.connect(ac.destination);
+  musicBus=ac.createGain();musicBus.gain.value=level(vol.music);musicBus.connect(master);
+  fxBus=ac.createGain();fxBus.gain.value=level(vol.fx);fxBus.connect(master)}
  ac.resume();
 }
 const GAP={die:.11,melee:.09,tracer:.07,laser:.14,missile:.16,shell:.2,acid:.14,plasma:.15,lightning:.16,rail:.25,flame:.2,nova:.5,zap:.2,spine:.08,spore:.2,shard:.12,prism:.16,baseboom:.3,evolve:1,ready:1,alarm:4,launch:.3,rush:1};
@@ -1078,14 +1135,14 @@ function tone(type,f0,f1,len,vol,at=0){
  const t=ac.currentTime+at,o=ac.createOscillator(),v=ac.createGain();
  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);
  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.008);v.gain.exponentialRampToValueAtTime(.001,t+len);
- o.connect(v).connect(master);o.start(t);o.stop(t+len+.02);
+ o.connect(v).connect(fxBus);o.start(t);o.stop(t+len+.02);
 }
 function hiss(f0,f1,len,vol,type='lowpass'){
  const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;
  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
  n.buffer=b;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);v.gain.value=vol;
- n.connect(f).connect(v).connect(master);n.start(t);
+ n.connect(f).connect(v).connect(fxBus);n.start(t);
 }
 function sfx(kind){
  if(!fx||!ac)return;
@@ -1135,13 +1192,13 @@ function note(f,t,len,vol,type,cut){
  const o=ac.createOscillator(),v=ac.createGain(),l=ac.createBiquadFilter();
  o.type=type;o.frequency.value=f;l.frequency.value=cut;
  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+Math.min(.25,len/3));v.gain.exponentialRampToValueAtTime(.0001,t+len);
- o.connect(l).connect(v).connect(master);o.start(t);o.stop(t+len);
+ o.connect(l).connect(v).connect(musicBus);o.start(t);o.stop(t+len);
 }
 function drum(t,vol,freq,len){
  const b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;
  const s=ac.createBufferSource(),l=ac.createBiquadFilter(),v=ac.createGain();
- s.buffer=b;l.frequency.value=freq;v.gain.value=vol;s.connect(l).connect(v).connect(master);s.start(t);
+ s.buffer=b;l.frequency.value=freq;v.gain.value=vol;s.connect(l).connect(v).connect(musicBus);s.start(t);
 }
 // one track per faction: your own decides which plays. Each step is a sixteenth note.
 const hz=n=>73.42*2**(n/12),LEAD=[24,0,0,31,0,29,27,0,26,0,0,0,19,0,0,0];
@@ -1193,9 +1250,27 @@ function music(){
 }
 $('music').onclick=$('menuMusic').onclick=music;
 // browsers only allow sound after a click or key press, so the lobby music starts on the first one
-for(const ev of['pointerdown','keydown'])addEventListener(ev,e=>{if(!$('menu').hidden&&e.target.id!=='menuMusic')startMusic()});
+for(const ev of['pointerdown','keydown'])addEventListener(ev,e=>{if(!$('menu').hidden&&e.target.id!=='menuMusic'&&!e.target.closest?.('#opts')&&e.key!=='Escape')startMusic()});
 function toggleFx(){fx=!fx;$('sound').textContent=fx?'Effects off (E)':'Effects on (E)'}
 $('sound').onclick=toggleFx;
+// Esc menu. Playing alone it pauses the game; in a lobby everyone else keeps playing.
+let held0=false;
+const alone=()=>!guest&&!slots.length;
+function setOpts(open){
+ const o=$('opts');if(open!==o.hidden)return;
+ o.hidden=!open;const playing=$('menu').hidden;
+ o.querySelector('.ingame').hidden=!playing;$('pause').hidden=alone();
+ o.querySelector('.note').textContent=playing&&!alone()?'The game keeps running while this is open.':playing?'Paused while this menu is open.':'';
+ if(open){held0=paused;if(playing&&alone())paused=true;setArm(false);$('resume').textContent=playing?'Back to the game (Esc)':'Close (Esc)';$('resume').focus()}
+ else{if(playing&&alone())paused=held0;document.activeElement?.blur()}
+}
+$('gear').onclick=$('menuVol').onclick=()=>setOpts(true);
+$('resume').onclick=()=>setOpts(false);
+for(const [k,id] of[['music','musicVol'],['fx','fxVol']]){
+ const e=$(id),out=$(k+'Out'),show=()=>out.textContent=e.value+'%';e.value=vol[k];show();
+ e.oninput=()=>{vol[k]=+e.value;show();audio();(k==='fx'?fxBus:musicBus).gain.value=level(vol[k]);try{localStorage.setItem('powercreeps-volume',JSON.stringify(vol))}catch(err){}};
+ if(k==='fx')e.onchange=()=>{if(fx)tone('square',660,660,.12,.08)}; // a sample at the new level
+}
 const MM=320;
 function minimap(){ // bottom right
  const g=document.getElementById('mm').getContext('2d'),f=MM/W,o=0;g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,MM,MM);
@@ -1212,7 +1287,8 @@ function loop(t){
  requestAnimationFrame(loop); // booked first, so an error below can't freeze the game
  try{
  const dt=Math.min(.05,(t-(last||t))/1000);last=t;
- if(guest){shots=shots.filter(s=>(s[5]-=dt)>0);smooth()}else if(!paused){if(!over){ // fast forward runs extra steps, stopping early if the computer can't keep up
+ if(guest){shots=shots.filter(s=>(s[5]-=dt)>0);smooth()}else if(!paused){if(count>0)count=Math.max(0,count-dt); // get ready: nothing moves until it reaches zero
+  else if(!over){ // fast forward runs extra steps, stopping early if the computer can't keep up
    canFF=humansOut();if(!canFF)speed=1;const t0=performance.now();for(let n=0;n<speed&&!over;n++){step(dt);if(performance.now()-t0>30)break}}else shots=shots.filter(s=>(s[5]-=dt)>0)}
  if(!guest&&roomCode&&$('menu').hidden)broadcast(t);
  draw();
@@ -1235,7 +1311,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<8;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.17';
+const VERSION='1.18';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
@@ -1397,7 +1473,7 @@ function broadcast(t){
  const r=Math.round,r2=v=>Math.round(v*100)/100;
  post({t:'s',n:++seq,paused,winner,over:!!over,
   names:NAME,p:P.map(p=>[p.score,r(p.hp),p.dead?1:0,B.indexOf(p.rally),r(p.sx),r(p.sy),p.ships.map(s=>[r(s.x),r(s.y),s.to&&s.to.map(r)]),p.place,[r(p.sh),p.due,p.up,r2(p.q),r2(p.w),r2(p.rushT)]]),
-  x:{truce:P.map(p=>[p.ally,p.offer,r2(p.breakT)]),kills:P.map(p=>p.kills||0),speed,ff:canFF,cp:CP.map(c=>c.o),z:zaps.map(z=>[r(z.x),r(z.y),z.p,r2(z.t),z.r]),lead:lead?lead.i:-1,news,newsT:r2(newsT),clock:r2(clock)},
+  x:{count:r2(count),truce:P.map(p=>[p.ally,p.offer,r2(p.breakT)]),kills:P.map(p=>p.kills||0),speed,ff:canFF,cp:CP.map(c=>c.o),z:zaps.map(z=>[r(z.x),r(z.y),z.p,r2(z.t),z.r]),lead:lead?lead.i:-1,news,newsT:r2(newsT),clock:r2(clock)},
   u:packUnits(),
   f:fresh.map(s=>[r(s[0]),r(s[1]),r(s[2]),r(s[3]),s[4],r2(s[5]),s[6],s[7]])}).finally(()=>inFlight--);
 }
@@ -1419,7 +1495,7 @@ function onState(m){
  const was=new Map(U.map(u=>[u.id,u])),ships=P.map(p=>p.ships);
  paused=m.paused;NAME=m.names.map(clean);winner=m.winner;over=m.over?'over':'';
  m.p.forEach(([score,hp,dead,rally,sx,sy,ships,place,[sh,due,up,q,w,rushT]],i)=>Object.assign(P[i],{sh,due,up,q,w,rushT,score,place,hp,dead:!!dead,rally:rally<0?null:B[rally],sx,sy,ships:ships.map(([x,y,to],j)=>{const o=P[i].ships[j];return{x:o.x,y:o.y,x0:o.x,y0:o.y,x1:x,y1:y,to}})}));
- m.x.truce.forEach(([ally,offer,breakT],i)=>Object.assign(P[i],{ally,offer,breakT}));m.x.kills.forEach((k,i)=>P[i].kills=k);speed=m.x.speed;canFF=m.x.ff;m.x.cp.forEach((o,i)=>CP[i].o=o);zaps=m.x.z.map(([x,y,p,t,r])=>({x,y,p,t,r}));lead=P[m.x.lead]||null;news=m.x.news;newsT=m.x.newsT;clock=m.x.clock;
+ count=m.x.count;m.x.truce.forEach(([ally,offer,breakT],i)=>Object.assign(P[i],{ally,offer,breakT}));m.x.kills.forEach((k,i)=>P[i].kills=k);speed=m.x.speed;canFF=m.x.ff;m.x.cp.forEach((o,i)=>CP[i].o=o);zaps=m.x.z.map(([x,y,p,t,r])=>({x,y,p,t,r}));lead=P[m.x.lead]||null;if(m.x.newsT>0&&(m.x.news!==news||m.x.newsT>newsT+.5))feed(m.x.news);news=m.x.news;newsT=m.x.newsT;clock=m.x.clock;
  const raw=atob(m.u),d=new DataView(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer);
  U=[];for(let o=0;o<raw.length;o+=8){const id=d.getUint16(o),x=d.getUint16(o+2),y=d.getUint16(o+4),k=d.getUint8(o+6),m2=d.getUint8(o+7),old=was.get(id),x0=old?old.x:x,y0=old?old.y:y;
   U.push({id,p:P[m2>>4]||N,k:T[k&127]||MK,x:x0,y:y0,x0,y0,x1:x,y1:y,a:(m2&15)*Math.PI/8,hold:k>>7})}

@@ -80,7 +80,7 @@ IF IT LAGS
 
 
 REPORTING A PROBLEM
-Click "Save game log" (or "Copy game log") under the map or on the start menu.
+Click "Save game log" (or "Copy game log") in the Esc menu or on the start menu.
 It holds the last few games, including player names. For lag, get the log from
 both the host's computer and the friend's.
 
@@ -115,5 +115,7 @@ T / F            patrol / fall back
 H / G            hold position / release held units
 4 / 5 / 6        pick an upgrade
 Q / W            orbital strike / speed burst
+Esc              menu: music and effects volume, new game, game log
 E / M            effects / music on or off
 Space            pause (host only)
+Mouse wheel      zoom (the page scrolls only when paused or in the Esc menu)
