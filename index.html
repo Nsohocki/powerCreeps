@@ -43,6 +43,9 @@ body.watch :is(#pads,#radar>b,#radar>small,#s0,#s1,#s2,#patrol,#recall){display:
 #menu select,#menu input{font:inherit}
 html{scrollbar-gutter:stable}
 #wrap section{position:relative}
+#overtime{position:fixed;z-index:8;transform:translate(-50%,-50%);pointer-events:none;text-align:center;box-sizing:border-box;width:max-content;max-width:94vw;padding:14px 30px;background:#2a0508ee;border:4px solid #ff3b30;box-shadow:0 0 60px #ff3b30;color:#fff;animation:otpulse .6s ease-in-out infinite alternate}
+#overtime[hidden]{display:none}#overtime b{display:block;font-size:clamp(38px,8vw,84px);line-height:1.1;color:#ff5b4d;letter-spacing:.04em}#overtime span{display:block;font-size:clamp(18px,3vw,30px);font-weight:700;color:#ffd84a}#overtime small{display:block;font-size:15px}
+@keyframes otpulse{to{box-shadow:0 0 18px #ff3b30;border-color:#ffd84a}}
 #count{position:fixed;z-index:7;transform:translate(-50%,-50%);pointer-events:none;text-align:center;text-shadow:0 0 12px #000,0 0 4px #000}#count[hidden]{display:none}
 #count b{display:block;font-size:110px;line-height:1;color:#ffd84a}#count small{display:block;font-size:17px;white-space:nowrap}
 #notes{max-width:340px;margin:10px auto 0;text-align:left;font-size:13px;line-height:1.4;border:1px solid #6ea8ff44;background:#ffffff08;padding:8px 12px}
@@ -131,6 +134,17 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <ul id="players" aria-label="Players in the lobby"></ul>
 <p><button id="menuMusic">Music on</button><button id="menuVol">Volume (Esc)</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
 <details id="notes" open><summary>What's new: the last 5 releases</summary>
+<h4>v1.28</h4><ul>
+<li>Bunkers no longer toughen with their owner’s stage. Stronger attackers still do somewhat more damage.</li>
+<li>Bunker guns grow more slowly, and shields recharge more slowly.</li>
+<li>After 10 million points, each upgrade costs 25% more than the last.</li>
+<li>Power levels after stage 150 cost more each time.</li>
+</ul>
+<h4>v1.27</h4><ul>
+<li>A fallen player’s base becomes a control point you can hold.</li>
+<li>A big warning appears when overtime starts at 15:00.</li>
+<li>Stages now go up to 150.</li>
+</ul>
 <h4>v1.26</h4><ul>
 <li>The game guide, goals and controls now show on the start page, not just in a lobby.</li>
 <li>Five new factions: Sylvan, Verdant, Aether, Saurian and Synthesis, each with its own units, ships, bunker and music.</li>
@@ -148,18 +162,6 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <li>Up to 16 players, on a bigger map with eight new colors.</li>
 <li>Watch only is now a checkbox that works with any number of computer players.</li>
 </ul>
-<h4>v1.23</h4><ul>
-<li>Orbital strike damage grows with your stage.</li>
-<li>An armed strike is obvious, and easy to cancel.</li>
-<li>Asteroid showers are now a wave of rocks that sweeps across the map.</li>
-<li>Bunkers toughen more slowly. Their upgrade adds 10% toughness and repairs 10%.</li>
-<li>Bots sprint home when a damaged bunker is hit.</li>
-</ul>
-<h4>v1.22</h4><ul>
-<li>Bots mix in tactics: flanks, pincers, feints, feigned retreats and raids on control points.</li>
-<li>Bunker explosions show on the minimap.</li>
-<li>A new strategy tip in How to play.</li>
-</ul>
 </details>
 </div>
 <aside id="brief" aria-label="About the game">
@@ -170,7 +172,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <ul><li>Protect your bunker and destroy everyone else’s. The last bunker standing wins.</li>
 <li>If the host picks the points option, reaching the target score wins too.</li>
 <li>You can team up: use the Truces buttons under the scoreboard. Truces end at the final two, so only one player wins.</li>
-<li>Every beacon that isn’t a starting base is a control point ◆. Have the most units there, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points.</li>
+<li>Every beacon that isn’t a living player’s base is a control point ◆. Have the most units there, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points.</li>
 <li>Hit the leader ★ for a 50% bonus, and finish off bunkers for big rewards. Computer players go after badly damaged bunkers.</li></ul>
 <h3>Controls</h3>
 <dl><dt>Army selector</dt><dd>The minimap on the right. Drag the worker (the star in your color) onto a beacon to send your army there (<kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd>)</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Select ship 1, ship 2 or both</dd><dt>Left or right click</dt><dd>Both do the same: click a ship to select it, then click the map to move it</dd><dt><kbd>T</kbd></dt><dd>Patrol: then click the far point</dd><dt><kbd>H</kbd> <kbd>G</kbd></dt><dd>Hold units at beacons, release them</dd><dt><kbd>F</kbd></dt><dd>Fall back</dd><dt><kbd>Q</kbd> <kbd>W</kbd></dt><dd>Orbital strike (click near your bunker), speed burst</dd><dt><kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></dt><dd>Pick an upgrade when one is ready</dd><dt>Drag the map</dt><dd>Look around</dd><dt>Scroll wheel</dt><dd>Zoom toward the cursor</dd><dt>Minimap</dt><dd>Drag the worker or tap a beacon to send your army; tap empty space to move the camera</dd><dt><kbd>Space</kbd> <kbd>E</kbd> <kbd>M</kbd></dt><dd>Pause, effects, music</dd></dl>
@@ -190,6 +192,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <main>
 <h1>powerCreeps <small class="ver"></small></h1>
 <div id="wrap"><aside id="legend" aria-label="Unit legend"></aside><section><canvas id="c" width="1440" height="1440" aria-label="Battlefield"></canvas>
+<div id="overtime" role="alert" hidden><b>OVERTIME</b><span>BASES NOW BURNING DOWN</span><small>No more repairs. The last bunker standing wins.</small></div>
 <div id="count" role="status" hidden><b></b><small>Get ready: pick a beacon and move your ships</small></div>
 <div id="alarm" aria-hidden="true" hidden></div>
 <div id="aim" role="status" hidden><span><b>ORBITAL STRIKE ARMED</b> · click inside the yellow ring to fire<br><small>Cancel: Q, Esc, right-click, or click outside the ring</small></span></div>
@@ -202,11 +205,11 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <div><h3>Strategies</h3><ul><li>Fly your spawner ships toward the fight so new units arrive sooner. If they die as soon as they appear, pull back.</li><li>Control points make your army hit harder and spawn faster, so take the nearest early. Park units there with <kbd>H</kbd>, then send the rest elsewhere.</li><li>Attack in big waves and keep the pressure on: a bunker’s shield recharges after 6 quiet seconds.</li><li>A bunker blasts nearby attackers at half and quarter health. Have a second wave ready behind the first.</li><li>Team up against the leader, but watch your ally: a truce can end with only 5 seconds’ warning.</li><li>Save <kbd>Q</kbd> for a big crowd near your bunker.</li><li>Bots use flanks, pincers and feints. Check where the whole army is before chasing the first group you see, and be wary of one that backs off.</li><li>Let others wear a bunker down, then land the last hit for the bonus.</li><li>A new form isn’t always better, so giving a rival easy kills can push them into a weak one.</li></ul></div>
 <div><h3>Army</h3><ul><li>The army selector is the minimap on the right. Drag its worker onto a beacon (<kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd>). New units follow.</li><li>Put the worker in the middle to take it off.</li><li>To garrison your base, send your army to your own beacon, then press <kbd>H</kbd>. <kbd>H</kbd> holds units at their beacons so you can cover two or more points. Press again to add newcomers.</li><li><kbd>G</kbd> releases held units. <kbd>F</kbd> falls back and releases them too.</li></ul></div>
 <div><h3>Spawner ships</h3><ul><li>Click a ship, or press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> for both. A dashed white ring shows it’s selected.</li><li>Click the map to fly the selected ships there.</li><li>Patrol: press <kbd>T</kbd>, then click the far point. Ships go back and forth until you send them elsewhere.</li></ul></div>
-<div><h3>Upgrades and abilities</h3><ul><li>Once only computer players are left, <kbd>X</kbd> fast forwards.</li><li>At score milestones, pick an upgrade with <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd>.</li><li>No upgrade limit. Faster spawning adds 10% more units per level, tougher units add 12% health, and a stronger bunker repairs 10%, gains 10% toughness and, up to level 5, adds shield, damage and targets.</li><li>A bunker fires a last-stand blast at half and at quarter health, clearing nearby attackers (✹ on the scoreboard, ✕ once used).</li><li>Overtime starts at 15:00: every bunker burns down and repairs stop.</li><li><kbd>Q</kbd>, then click inside the yellow ring around your bunker: orbital strike.</li><li><kbd>W</kbd>: speed burst.</li></ul></div>
+<div><h3>Upgrades and abilities</h3><ul><li>Once only computer players are left, <kbd>X</kbd> fast forwards.</li><li>At score milestones, pick an upgrade with <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd>. After 10 million, each costs 25% more than the last.</li><li>No upgrade limit. Faster spawning adds 10% more units per level, tougher units add 12% health, and a stronger bunker repairs 10%, gains 10% toughness and, up to level 5, adds shield, damage and targets.</li><li>A bunker fires a last-stand blast at half and at quarter health, clearing nearby attackers (✹ on the scoreboard, ✕ once used).</li><li>Overtime starts at 15:00: every bunker burns down and repairs stop.</li><li><kbd>Q</kbd>, then click inside the yellow ring around your bunker: orbital strike.</li><li><kbd>W</kbd>: speed burst.</li></ul></div>
 <div><h3>Your bunker</h3><ul><li>Four guns fire on anything inside its ring.</li><li>The shield soaks damage and recharges after 6 quiet seconds.</li><li>At half and quarter health it lets off a blast that wipes nearby attackers.</li></ul></div>
 <div><h3>Truces</h3><ul><li>Offer one under the scoreboard. It starts when the other player accepts, and allies can’t hurt each other.</li><li>One ally at a time. Either side can end it, with 5 seconds’ notice.</li><li>All truces end when two players are left.</li></ul></div>
-<div><h3>Scoring bonuses</h3><ul><li><b>Control points ◆:</b> every beacon that isn’t a starting base. Have the most units there, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points.</li><li><b>Leader bounty:</b> units of the leader (★) are worth 50% more.</li><li><b>Bunker kill:</b> 100,000 points plus a tenth of the owner’s score, split by how much damage each attacker did.</li><li><b>Catch-up:</b> once the leader has 100,000, anyone below half the leader’s score earns more from kills and control points, up to double.</li><li><b>Voidbeast and Raider Hulk:</b> the reward is split by damage done.</li></ul></div>
-<div><h3>Stages and events</h3><ul><li>100 stages. After the last, every 1.5 million points adds 30% more health and damage to new units.</li><li>The eight factions look and sound different but are equally strong. Computer players get a mix.</li><li>Extras you can switch off in the start menu: asteroid waves, the Voidbeast boss and the Raiders.</li></ul></div>
+<div><h3>Scoring bonuses</h3><ul><li><b>Control points ◆:</b> every beacon that isn’t a living player’s base. Have the most units there, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points.</li><li><b>Leader bounty:</b> units of the leader (★) are worth 50% more.</li><li><b>Bunker kill:</b> 100,000 points plus a tenth of the owner’s score, split by how much damage each attacker did.</li><li><b>Catch-up:</b> once the leader has 100,000, anyone below half the leader’s score earns more from kills and control points, up to double.</li><li><b>Voidbeast and Raider Hulk:</b> the reward is split by damage done.</li></ul></div>
+<div><h3>Stages and events</h3><ul><li>150 stages. After the last come power levels, each adding 30% health and damage to new units and costing more than the one before.</li><li>The eight factions look and sound different but are equally strong. Computer players get a mix.</li><li>Extras you can switch off in the start menu: asteroid waves, the Voidbeast boss and the Raiders.</li></ul></div>
 <div><h3>Mouse and sound</h3><ul><li>Left and right click do the same thing.</li><li>Drag the map to look around.</li><li>Scroll the mouse wheel over the map to zoom. The page only scrolls while the game is paused or the menu is open.</li><li><kbd>Esc</kbd> opens the menu: volume, new game and the game log.</li><li><kbd>Space</kbd> pauses. <kbd>E</kbd> toggles effects, <kbd>M</kbd> music.</li></ul></div>
 </div><div class="guide"></div></details>
 </section><aside id="sel" aria-label="Army selector"><div id="hud"><div id="me"></div><div id="them"></div><div id="truce"></div></div><div id="radar"><b>Army selector</b><div id="scope"><canvas id="mm" width="640" height="640" aria-label="Minimap"></canvas><div id="pads"></div></div><small>Drag the worker onto a beacon, or tap one. The middle is off. Tap empty space to move the camera.</small></div></aside></div>
@@ -264,8 +267,8 @@ const MK=['Voidbeast',Infinity,12000,250,1.4,150,45,1,1,200,25000,8,70,1],N={i:1
 // the raiders: a neutral faction that warps in, attacks everyone and leaves
 const HULK=['Raider Hulk',Infinity,9000,250,.8,280,55,1,1,80,30000,8,58,1],
  SKIFF=['Raider Skiff',Infinity,60,10,.5,90,150,1,1,0,300,4,9,1],GUNSHIP=['Raider Gunship',Infinity,250,35,.9,150,95,1,1,35,900,6,16,1];
-const NEU={127:MK,126:HULK,125:SKIFF,124:GUNSHIP},RAIDER=17; // type codes sent to friends; RAIDER is the raiders' colour slot
-MK.code=127;HULK.code=126;SKIFF.code=125;GUNSHIP.code=124;MK.boss=HULK.boss=true;
+const NEU={255:MK,254:HULK,253:SKIFF,252:GUNSHIP},RAIDER=17; // type codes sent to friends; RAIDER is the raiders' colour slot
+MK.code=255;HULK.code=254;SKIFF.code=253;GUNSHIP.code=252;MK.boss=HULK.boss=true;
 for(const k of[HULK,SKIFF,GUNSHIP])k.col='#565a68';
 const UPS=[['Faster spawning','+10% spawn speed'],['Tougher units','+12% health for new units'],['Stronger bunker','repairs 10%, +10% toughness; bigger guns and shield to level 5']];
 const MILES=[15000,60000,160000,320000,600000,1000000,1600000,2500000,3800000,5500000,7500000,10000000];
@@ -274,7 +277,7 @@ const bunkerLv=p=>Math.min(5,p.up[2]),SHIELD=p=>10000+5000*bunkerLv(p);
 const OVERTIME=900; // from minute 15 every bunker burns down, so a game always ends
 const RANGE=400,inRange=(p,x,y)=>Math.hypot(x-p.x,y-p.y)<=RANGE; // strikes only reach around your own bunker
 let clock=0,CP=[],zaps=[],lead=null,news='',newsT=0,eventT=0,cpT=0,strikeArm=false;
-let feedList=[],count=0,shownCount=0,goUntil=0;
+let otAt=0,feedList=[],count=0,shownCount=0,goUntil=0;
 const feed=text=>{feedList.push({text,at:performance.now()});feedList=feedList.slice(-4)};
 function say2(t){news=t;newsT=4;logLine('event: '+t);feed(t)}
 // everything can shoot fliers; the early close-range units get extra reach
@@ -304,8 +307,8 @@ const ARMS={melee:['Skitter','Bladeguard','Ravager'],flame:['Scorcher'],acid:['S
  rail:['Nova Ship','Leviathan','Star Colossus','Apex Swarmlord']};
 const WPN={},LIFE={melee:.22,flame:.34,acid:.45,tracer:.18,laser:.28,missile:.6,shell:.75,plasma:.4,lightning:.2,rail:.35};
 for(const w in ARMS)for(const n of ARMS[w])WPN[n]=w;
-// past the last form, every 1.5M points adds a power level, with no upper limit
-const ASC=1500000,power_=p=>Math.max(0,Math.floor((p.score-T[T.length-1][1]/scale)/(ASC/scale)));
+// past the last form come power levels with no upper limit: 10M points for the first, each 15% dearer than the last
+const ASC=1e7,ascNeed=n=>ASC*(1.15**n-1)/.15,power_=p=>Math.floor(Math.log(1+Math.max(0,p.score*scale-T[T.length-1][1])*.15/ASC)/Math.log(1.15));
 let vx=1080,vy=1080,z=1;
 const view=()=>z*Math.min(cv.width,cv.height)/W;
 // the battlefield fills the window: as wide as its column, as tall as the space left (never taller than wide)
@@ -344,7 +347,7 @@ function reset(s,home,points){
  P.forEach(p=>p.ships=[-38,38].map(o=>({x:p.sx+o,y:p.sy+o,to:null,from:null})));P.length=NP;winner=-1;
  const open=B.map((b,i)=>i).filter(i=>!HOME.slice(0,NP).includes(i));
  CP=open.map(i=>({i,o:-1})); // every beacon that isn't a starting base
- feedList=[];$('opts').hidden=true;count=5;shownCount=0;goUntil=0;clock=0;speed=1;canFF=false;zaps=[];lead=null;news='';newsT=0;eventT=60+Math.random()*30;cpT=0;strikeArm=false;COL[NEUT]='#ff3df0';COL[RAIDER]='#ff3b30';
+ otAt=0;feedList=[];$('opts').hidden=true;count=5;shownCount=0;goUntil=0;clock=0;speed=1;canFF=false;zaps=[];lead=null;news='';newsT=0;eventT=60+Math.random()*30;cpT=0;strikeArm=false;COL[NEUT]='#ff3df0';COL[RAIDER]='#ff3b30';
  buildPads();setSel(2);legend(P[watch?0:ME].f);shownTier=-1;
  if(!watch)look(P[ME].x,P[ME].y,2.8*Math.max(1,W/4300)); // open on your own base
 }
@@ -408,8 +411,10 @@ function truces(dt){
   else if(alive.length>3&&Math.random()<.05){const free=alive.filter(q=>q!==p&&q!==lead&&q.ally<0);if(free.length)truce(p,free[Math.random()*free.length|0].i)}
  }
 }
-// bunkers keep pace with their owner's stage: toughness follows unit damage, guns follow unit health
-const armor=p=>Math.max(1,T[tier(p)][3]/80)*(1+.3*power_(p))*(1+.1*p.up[2]),guns=p=>Math.max(1,T[tier(p)][2]/300)*(1+.3*power_(p));
+// A bunker doesn't toughen with its owner's stage. Instead a strong attacker's hit is softened: it still does more
+// than an early unit's, but only a little more. Bunker guns grow slowly; the orbital strike keeps pace with the stage.
+const toughness=p=>1+.1*p.up[2],soften=d=>d>80?80*(d/80)**.5:d;
+const guns=p=>Math.max(1,T[tier(p)][2]/300)**.4,strikePower=p=>Math.max(1,T[tier(p)][2]/300)*(1+.3*power_(p));
 const hpText=n=>n<1e5?String(Math.ceil(n)):n<1e6?Math.round(n/1e3)+'k':+(n/1e6).toFixed(1)+'M';
 // who did how much to the big targets (bunkers, the Voidbeast, the Raider Hulk), so the reward can be split
 function credit(t,by,d){(t.dmg??={})[by.i]=(t.dmg[by.i]||0)+d}
@@ -421,7 +426,7 @@ function share(t,pool,key,what){
 }
 function hurt(t,d,by){
  if(t.hp<=0||(t.k?t.p:t).ally===by.i)return; // allies can't hurt each other
- if(!t.k){t.quiet=0;t.lastHit=by;t.struckAt=clock;d/=armor(t);if(by.src)credit(t,by,Math.min(d,t.sh+Math.max(0,t.hp)));const a=Math.min(t.sh,d);t.sh-=a;d-=a} // bunkers: shield first
+ if(!t.k){t.quiet=0;t.lastHit=by;t.struckAt=clock;d=soften(d)/toughness(t);if(by.src)credit(t,by,Math.min(d,t.sh+Math.max(0,t.hp)));const a=Math.min(t.sh,d);t.sh-=a;d-=a} // bunkers: shield first
  else if(t.k.boss&&by.src)credit(t,by,Math.min(d,t.hp));
  t.hp-=d;
  if(t.hp<=0&&t.k){if(t.k.boss)share(t,t.pool||t.k[10],'beast',`The ${t.k[0]} is down`);const pts=t.k.boss?0:Math.round(t.k[10]*(t.p===lead&&by!==lead?1.5:1)*(by.src?catchUp(by):1));by.score+=pts;if(by.src)by.src[t.p===N?'beast':'kills']+=pts;if(t.p.src)t.p.lost++;sfx('die',t.x,t.y);if(by!==N)by.kills=(by.kills||0)+1;if(shots.length<500)shots.push([t.x,t.y,t.x,t.y,t.p.i,.3,'die',.3])}
@@ -432,7 +437,7 @@ function lastStand(p){
  fxBig(p.x,p.y,p.i,'nova',.8);say2(NAME[p.i]+"'s bunker fired its last-stand blast");
 }
 function upgrade(p,k){if(p.due<1||!UPS[k])return;p.up[k]++;p.taken++;p.due--;if(k===2){p.sh=Math.min(SHIELD(p),p.sh+5000);if(clock<OVERTIME)p.hp=Math.min(40000,p.hp+4000)}}
-function strike(p,x,y){if(p.q>0||!inRange(p,x,y))return;p.q=60;zaps.push({x,y,p:p.i,t:1,r:220,d:1500*guns(p)})}
+function strike(p,x,y){if(p.q>0||!inRange(p,x,y))return;p.q=60;zaps.push({x,y,p:p.i,t:1,r:220,d:1500*strikePower(p)})}
 function rush(p){if(p.w>0)return;p.w=45;p.rushT=8}
 // a wall of rocks that crosses the whole map from one of eight directions
 function asteroidWave(){
@@ -507,9 +512,9 @@ function extras(dt){
  for(const p of P){
   if(p.dead)continue;
   p.q=Math.max(0,p.q-dt);p.w=Math.max(0,p.w-dt);p.rushT=Math.max(0,p.rushT-dt);
-  if((p.quiet+=dt)>6)p.sh=Math.min(SHIELD(p),p.sh+1000*dt);
-  const sc=p.score*scale; // after the listed milestones, one more every 4 million, for ever
-  p.due=Math.max(0,MILES.filter(m=>sc>=m).length+Math.max(0,Math.floor((sc-10000000)/4000000))-p.taken);
+  if((p.quiet+=dt)>6)p.sh=Math.min(SHIELD(p),p.sh+400*dt);
+  const sc=p.score*scale; // after the listed milestones, each further one costs 25% more than the last
+  p.due=Math.max(0,MILES.filter(m=>sc>=m).length+(sc>1e7?Math.floor(Math.log(sc/1e7)/Math.log(1.25)):0)-p.taken);
  }
  if((cpT+=dt)>=1){cpT-=1;
   for(const c of CP){const[x,y]=B[c.i],n=P.map(p=>p.dead?0:U.filter(u=>u.p===p&&Math.hypot(u.x-x,u.y-y)<220).length),top=Math.max(...n);
@@ -603,7 +608,8 @@ function step(dt){
   for(const p of P)if(!p.dead)p.hp=p===best?Math.max(1,p.hp-burn):p.hp-burn;
  }
  for(const p of P){
-  if(!p.dead&&p.hp<=0){p.dead=true;p.place=left;fxBig(p.x,p.y,p.i,'baseboom',2.6);share(p,100000+Math.round(p.score*.1),'bunkers',`${NAME[p.i]}'s bunker destroyed`)}
+  if(!p.dead&&p.hp<=0){p.dead=true;p.place=left;CP.push({i:HOME[p.i],o:-1}); // the empty base can be held like any control point
+   fxBig(p.x,p.y,p.i,'baseboom',2.6);share(p,100000+Math.round(p.score*.1),'bunkers',`${NAME[p.i]}'s bunker destroyed`)}
   if(!p.dead){const stage=p.hp<=10000?2:p.hp<=20000?1:0;if(stage>p.blasts){p.blasts=stage;lastStand(p)}}
   if(goal&&p.score>=goal&&winner<0)winner=p.i;
  }
@@ -800,6 +806,10 @@ function placeHud(){
  if(!off&&n!==shownCount){if(!n&&shownCount)goUntil=now_+900;shownCount=n;if(fx&&ac)n?tone('square',520,520,.12,.07):goUntil&&tone('square',1040,1040,.4,.08)}
  C.hidden=off||!(n||now_<goUntil);
  if(!C.hidden){const t=String(n||'GO!'),b=C.firstElementChild;if(b.textContent!==t)b.textContent=t;C.lastElementChild.hidden=!n;C.style.left=(left+right)/2+'px';C.style.top=(top+bottom)/2+'px'}
+ const O=document.getElementById('overtime');
+ if(clock>=OVERTIME&&!otAt&&!off){otAt=now_;if(fx&&ac)for(let i=0;i<6;i++)tone('sawtooth',i%2?440:660,i%2?440:660,.22,.12,i*.25)}
+ O.hidden=off||over!==''||!otAt||now_-otAt>6000;
+ if(!O.hidden){O.style.left=(left+right)/2+'px';O.style.top=(top+bottom)/2+'px'}
  if(off)return;
  const w=Math.round(Math.max(120,Math.min(200,(right-left)*.24)))+'px';
  for(const [e,side,at] of[[L,'left',left+8],[R,'right',wide-right+8]]){e.style.width=w;e.style[side]=Math.round(at)+'px';
@@ -1031,7 +1041,7 @@ function healthBar(p){
  const {x,y}=p,hp=Math.max(0,p.hp)/40000;
  g.fillStyle='#000c';g.fillRect(x-60,y+62,120,18);g.fillStyle=COL[p.i];g.fillRect(x-58,y+64,116*hp,14);
  g.fillStyle='#000c';g.fillRect(x-60,y+82,120,9);g.fillStyle='#8fe3ff';g.fillRect(x-58,y+84,116*Math.max(0,p.sh)/SHIELD(p),5);
- text(hpText(Math.max(0,p.hp)*armor(p)),x,y+72,15,hp>.55?'#0b1220':'#fff');
+ text(hpText(Math.max(0,p.hp)*toughness(p)),x,y+72,15,hp>.55?'#0b1220':'#fff');
  if(p.ally>=0)text('⇄ truce with '+NAME[p.ally],x,y+106,20,COL[p.ally]);
 }
 function wreck(p){
@@ -1088,9 +1098,9 @@ function saucer(s,p,on){
  g.lineWidth=5;g.strokeStyle='#000b';g.font='700 20px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';
  const tag=!watch&&p.i===ME?String(n+1):NAME[p.i];g.strokeText(tag,x,y-56);g.fillStyle=col;g.fillText(tag,x,y-56);
 }
-{const base=T.slice(-10),rank=['Elite','Prime','Ancient','Mythic','Astral','Cosmic','Eternal'],top=T[T.length-1];
+{const base=T.slice(-10),rank=['Elite','Prime','Ancient','Mythic','Astral','Cosmic','Eternal','Primal','Exalted','Titanic','Omega','Infinite'],top=T[T.length-1];
  let need=top[1];
- for(let i=0;T.length<100;i++){
+ for(let i=0;T.length<150;i++){
   const b=base[i%10],name=rank[i/10|0]+' '+b[0],n=i+1;need+=1200000+40000*i;
   T.push([name,need,Math.round(20000*1.06**n),Math.round(1500*1.055**n),b[4],b[5],b[6],b[7],1,b[9],Math.round(22000*1.03**n),b[11],b[12],1]);
   ICON[name]=ICON[b[0]];WPN[name]=WPN[b[0]];
@@ -1394,7 +1404,7 @@ function hud(){
  const row=(text,color)=>`<div class="line"${color?` style="color:${color}"`:''} title="${text.replace(/<[^>]*>/g,'')}">${text||'&nbsp;'}</div>`;
  let note='';
  if(!watch&&!P[ME].dead&&!over){const p=P[ME],t=tier(p),n=T[t+1],pow=power_(p);
-  note=row(`You: <b>${uname(T[t],p.f)}${pow?' +'+pow:''}</b>`)+row(n?`Next: ${uname(n,p.f)} at ${Math.ceil(n[1]/scale).toLocaleString()}`:`Power ${pow+1} at ${Math.ceil((T[T.length-1][1]+ASC*(pow+1))/scale).toLocaleString()}`)}
+  note=row(`You: <b>${uname(T[t],p.f)}${pow?' +'+pow:''}</b>`)+row(n?`Next: ${uname(n,p.f)} at ${Math.ceil(n[1]/scale).toLocaleString()}`:`Power ${pow+1} at ${Math.ceil((T[T.length-1][1]+ascNeed(pow+1))/scale).toLocaleString()}`)}
  else if(over)note=`<b>${NAME[winner]??''}</b> wins`;
  if(!watch&&!P[ME].dead&&!over){const n=held(P[ME]),all=CP.filter(c=>c.o===ME).length,pts=Math.round((n?all:1)*cpPay(P[ME])*catchUp(P[ME])).toLocaleString(),up=Math.round((catchUp(P[ME])-1)*100);
   // always the same number of rows, so nothing below jumps around as the numbers change
@@ -1759,7 +1769,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<16;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.26';
+const VERSION='1.28';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
@@ -1906,13 +1916,13 @@ function startGame(){
  if(roomCode)post({t:'start',watch,seats,n:NP,scale,order:order(),names:NAME,home:HOME,points:!!goal,facs:FACS,v:VERSION});
  startLog(roomCode?'host':'solo');startMusic();
 }
-// units travel as 8 bytes each: id, x, y, type (+held), owner and heading
+// units travel as 9 bytes each: id, x, y, type, owner and heading, held
 let nid=0,seq=0,inFlight=0;
 function packUnits(){
- const d=new DataView(new ArrayBuffer(U.length*8));
- U.forEach((u,i)=>{const o=i*8,k=T.indexOf(u.k),dir=Math.round((u.a??-1.571)/(Math.PI/8))&15;
+ const d=new DataView(new ArrayBuffer(U.length*9));
+ U.forEach((u,i)=>{const o=i*9,k=T.indexOf(u.k),dir=Math.round((u.a??-1.571)/(Math.PI/8))&15;
   if(u.id===undefined)u.id=nid++&65535;
-  d.setUint16(o,u.id);d.setUint16(o+2,Math.max(0,u.x));d.setUint16(o+4,Math.max(0,u.y));d.setUint8(o+6,(k<0?u.k.code:k)|(u.hold?128:0));d.setUint8(o+7,(u.p===N?0:u.p.i)<<4|dir)});
+  d.setUint16(o,u.id);d.setUint16(o+2,Math.max(0,u.x));d.setUint16(o+4,Math.max(0,u.y));d.setUint8(o+6,k<0?u.k.code:k);d.setUint8(o+8,u.hold?1:0);d.setUint8(o+7,(u.p===N?0:u.p.i)<<4|dir)});
  const bytes=new Uint8Array(d.buffer);let t='';for(let i=0;i<bytes.length;i+=8192)t+=String.fromCharCode(...bytes.subarray(i,i+8192));
  return btoa(t);
 }
@@ -1925,7 +1935,7 @@ function broadcast(t){
  const units=packUnits(),big=U.filter(u=>u.k.boss).map(u=>[u.id,r2(u.hp/u.max)]);
  post({t:'s',big,n:++seq,paused,winner,over:!!over,
   names:NAME,p:P.map(p=>[p.score,r(p.hp),p.dead?1:0,B.indexOf(p.rally),r(p.sx),r(p.sy),p.ships.map(s=>[r(s.x),r(s.y),s.to&&s.to.map(r)]),p.place,[r(p.sh),p.due,p.up,r2(p.q),r2(p.w),r2(p.rushT),p.blasts]]),
-  x:{count:r2(count),truce:P.map(p=>[p.ally,p.offer,r2(p.breakT)]),kills:P.map(p=>p.kills||0),speed,ff:canFF,cp:CP.map(c=>c.o),z:zaps.map(z=>[r(z.x),r(z.y),z.p,r2(z.t),z.r,r2(z.a||0)]),lead:lead?lead.i:-1,news,newsT:r2(newsT),clock:r2(clock)},
+  x:{count:r2(count),truce:P.map(p=>[p.ally,p.offer,r2(p.breakT)]),kills:P.map(p=>p.kills||0),speed,ff:canFF,cp:CP.map(c=>[c.i,c.o]),z:zaps.map(z=>[r(z.x),r(z.y),z.p,r2(z.t),z.r,r2(z.a||0)]),lead:lead?lead.i:-1,news,newsT:r2(newsT),clock:r2(clock)},
   u:units,
   f:fresh.map(s=>[r(s[0]),r(s[1]),r(s[2]),r(s[3]),s[4],r2(s[5]),s[6],s[7]])}).finally(()=>inFlight--);
 }
@@ -1947,10 +1957,10 @@ function onState(m){
  const was=new Map(U.map(u=>[u.id,u])),ships=P.map(p=>p.ships);
  paused=m.paused;NAME=m.names.map(clean);winner=m.winner;over=m.over?'over':'';
  m.p.forEach(([score,hp,dead,rally,sx,sy,ships,place,[sh,due,up,q,w,rushT,blasts]],i)=>Object.assign(P[i],{blasts,sh,due,up,q,w,rushT,score,place,hp,dead:!!dead,rally:rally<0?null:B[rally],sx,sy,ships:ships.map(([x,y,to],j)=>{const o=P[i].ships[j];return{x:o.x,y:o.y,x0:o.x,y0:o.y,x1:x,y1:y,to}})}));
- count=m.x.count;m.x.truce.forEach(([ally,offer,breakT],i)=>Object.assign(P[i],{ally,offer,breakT}));m.x.kills.forEach((k,i)=>P[i].kills=k);speed=m.x.speed;canFF=m.x.ff;m.x.cp.forEach((o,i)=>CP[i].o=o);zaps=m.x.z.map(([x,y,p,t,r,a])=>({x,y,p,t,r,a}));lead=P[m.x.lead]||null;if(m.x.newsT>0&&(m.x.news!==news||m.x.newsT>newsT+.5))feed(m.x.news);news=m.x.news;newsT=m.x.newsT;clock=m.x.clock;
+ count=m.x.count;m.x.truce.forEach(([ally,offer,breakT],i)=>Object.assign(P[i],{ally,offer,breakT}));m.x.kills.forEach((k,i)=>P[i].kills=k);speed=m.x.speed;canFF=m.x.ff;CP=m.x.cp.map(([i,o])=>({i,o}));zaps=m.x.z.map(([x,y,p,t,r,a])=>({x,y,p,t,r,a}));lead=P[m.x.lead]||null;if(m.x.newsT>0&&(m.x.news!==news||m.x.newsT>newsT+.5))feed(m.x.news);news=m.x.news;newsT=m.x.newsT;clock=m.x.clock;
  const raw=atob(m.u),d=new DataView(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer);
- U=[];for(let o=0;o<raw.length;o+=8){const id=d.getUint16(o),x=d.getUint16(o+2),y=d.getUint16(o+4),k=d.getUint8(o+6),m2=d.getUint8(o+7),old=was.get(id),x0=old?old.x:x,y0=old?old.y:y;
-  U.push({id,p:(k&127)>=124?N:P[m2>>4]||N,k:NEU[k&127]||T[k&127]||MK,x:x0,y:y0,x0,y0,x1:x,y1:y,a:(m2&15)*Math.PI/8,hold:k>>7})}
+ U=[];for(let o=0;o<raw.length;o+=9){const id=d.getUint16(o),x=d.getUint16(o+2),y=d.getUint16(o+4),k=d.getUint8(o+6),m2=d.getUint8(o+7),old=was.get(id),x0=old?old.x:x,y0=old?old.y:y;
+  U.push({id,p:NEU[k]?N:P[m2>>4]||N,k:NEU[k]||T[k]||MK,x:x0,y:y0,x0,y0,x1:x,y1:y,a:(m2&15)*Math.PI/8,hold:d.getUint8(o+8)})}
  for(const[id,f]of m.big||[]){const u=U.find(u=>u.id===id);if(u)u.frac=f}
  for(const s of m.f){shots.push(s);const type=s[6];sfx(type,s[0],s[1])}
 }
@@ -2011,9 +2021,9 @@ function picture(w,h,cx,cy,draw){
  const row=(pic,title,words)=>`<div class="thing"><img src="${pic}" alt=""><p><b>${title}</b> ${words}</p></div>`;
  const html=`<h3>What to look for</h3>
 <p><b>Spawner ships</b> are your two floating carriers. They make your units, and you can fly them around.</p><div class="row">${ships}</div>
-<p><b>Your bunker</b> is your home base, with health, a shield and four guns. It never moves. It grows tougher and hits harder as your stage climbs, and the edge of your screen flashes red when it’s attacked. Lose it and you’re out.</p><div class="row">${homes}</div>
+<p><b>Your bunker</b> is your home base, with health, a shield and four guns. It never moves. Its guns get a little stronger as your stage climbs, and the edge of your screen flashes red when it’s attacked. Lose it and you’re out.</p><div class="row">${homes}</div>
 ${row(beacon(false),'Beacons','are the numbered and lettered pads. Send your army to one to gather or attack there.')}
-${row(beacon(true),'Control points','are the beacons that aren’t anyone’s starting base: dashed ring and ◆. Have the most units in the ring, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points. The ring takes the holder’s color. It isn’t a base: nothing to destroy, and you can lose it at any moment.')}
+${row(beacon(true),'Control points','are the beacons that aren’t a living player’s base, including a fallen player’s: dashed ring and ◆. Have the most units in the ring, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points. The ring takes the holder’s color. It isn’t a base: nothing to destroy, and you can lose it at any moment.')}
 <h3>Random events</h3>
 <p>About every minute or so, one of these happens. The host can switch each one off.</p>
 ${row(beast,'Voidbeast','is a huge neutral boss that attacks anyone nearby. It stays until killed, and the reward is split by damage done.')}
