@@ -134,6 +134,12 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <ul id="players" aria-label="Players in the lobby"></ul>
 <p><button id="menuMusic">Music on</button><button id="menuVol">Volume (Esc)</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
 <details id="notes" open><summary>What's new: the last 5 releases</summary>
+<h4>v1.29</h4><ul>
+<li>Asteroids, the Voidbeast and raiders each have their own timer, so they can overlap.</li>
+<li>Raiders arrive about every minute, starting around 1:15, and fly over a player’s bunker.</li>
+<li>The Voidbeast, raiders and asteroids scale with the game’s stage.</li>
+<li>Solid and pastel player colors, no stripes, and calmer ship shading.</li>
+</ul>
 <h4>v1.28</h4><ul>
 <li>Bunkers no longer toughen with their owner’s stage. Stronger attackers still do somewhat more damage.</li>
 <li>Bunker guns grow more slowly, and shields recharge more slowly.</li>
@@ -150,17 +156,13 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <li>Five new factions: Sylvan, Verdant, Aether, Saurian and Synthesis, each with its own units, ships, bunker and music.</li>
 <li>Release notes now list the last five versions.</li>
 <li>The army selector is now a smaller star.</li>
-<li>The 16 colors are further apart, and the second eight are striped.</li>
+<li>The 16 colors are further apart.</li>
 </ul>
 <h4>v1.25</h4><ul>
 <li>The Voidbeast is now a huge boss with a health bar.</li>
 <li>Bunker, boss and Hulk rewards are split by damage done.</li>
 <li>New neutral Raiders warp in to cause havoc.</li>
 <li>Checkboxes in the start menu turn asteroids, the boss and the Raiders on or off.</li>
-</ul>
-<h4>v1.24</h4><ul>
-<li>Up to 16 players, on a bigger map with eight new colors.</li>
-<li>Watch only is now a checkbox that works with any number of computer players.</li>
 </ul>
 </details>
 </div>
@@ -276,7 +278,7 @@ const MILES=[15000,60000,160000,320000,600000,1000000,1600000,2500000,3800000,55
 const bunkerLv=p=>Math.min(5,p.up[2]),SHIELD=p=>10000+5000*bunkerLv(p);
 const OVERTIME=900; // from minute 15 every bunker burns down, so a game always ends
 const RANGE=400,inRange=(p,x,y)=>Math.hypot(x-p.x,y-p.y)<=RANGE; // strikes only reach around your own bunker
-let clock=0,CP=[],zaps=[],lead=null,news='',newsT=0,eventT=0,cpT=0,strikeArm=false;
+let clock=0,CP=[],zaps=[],lead=null,news='',newsT=0,cpT=0,strikeArm=false;
 let otAt=0,feedList=[],count=0,shownCount=0,goUntil=0;
 const feed=text=>{feedList.push({text,at:performance.now()});feedList=feedList.slice(-4)};
 function say2(t){news=t;newsT=4;logLine('event: '+t);feed(t)}
@@ -324,8 +326,7 @@ const zMax=()=>8*Math.max(1,W/4300);
 function look(x,y,nz){z=Math.max(1,Math.min(zMax(),nz));
  const clamp=(v,half)=>{if(half>=W/2)return W/2;const h=z<2?half:Math.min(half,420);return Math.max(h,Math.min(W-h,v))}; /* zoomed in, the camera can centre on a base */
  vx=clamp(x,cv.width/2/view());vy=clamp(y,cv.height/2/view())}
-const PAL=['#43d6c5','#ff8a4c','#b06cff','#ffd84a','#ff3838','#6ea8ff','#9be05a','#f2f2f2','#ff3fc4','#3446e8','#9c5a28','#9c1440','#0f8a43','#93920f','#66748c','#b8ffd9'],PNAME=['Teal','Orange','Purple','Gold','Red','Blue','Green','White','Pink (striped)','Navy (striped)','Brown (striped)','Maroon (striped)','Forest (striped)','Olive (striped)','Slate (striped)','Mint (striped)'];
-const trimOf=col=>{const i=PAL.indexOf(col);return i<8?null:i===15?'#14202e':'#fff'};
+const PAL=['#43d6c5','#ff8a4c','#b06cff','#ffd84a','#ff3838','#6ea8ff','#9be05a','#f2f2f2','#ff3fc4','#3446e8','#a8662f','#a3173f','#128a45','#ffc2d4','#d3c4ff','#c2f5d6'],PNAME=['Teal','Orange','Purple','Gold','Red','Blue','Green','White','Magenta','Navy','Brown','Maroon','Forest','Pastel Pink','Lavender','Pastel Mint'];
 const NEUT=16; // the colour and owner number for things that belong to nobody
 let COL=[...PAL],NAME=[...PNAME],picks={0:0}; // picks: lobby slot -> colour
 const SPOTS=[5,1,7,3,0,4,6,2],SPOTS16=[0,8,4,12,2,10,6,14,1,9,5,13,3,11,7,15]; // spread starts out first
@@ -347,7 +348,7 @@ function reset(s,home,points){
  P.forEach(p=>p.ships=[-38,38].map(o=>({x:p.sx+o,y:p.sy+o,to:null,from:null})));P.length=NP;winner=-1;
  const open=B.map((b,i)=>i).filter(i=>!HOME.slice(0,NP).includes(i));
  CP=open.map(i=>({i,o:-1})); // every beacon that isn't a starting base
- otAt=0;feedList=[];$('opts').hidden=true;count=5;shownCount=0;goUntil=0;clock=0;speed=1;canFF=false;zaps=[];lead=null;news='';newsT=0;eventT=60+Math.random()*30;cpT=0;strikeArm=false;COL[NEUT]='#ff3df0';COL[RAIDER]='#ff3b30';
+ otAt=0;feedList=[];$('opts').hidden=true;count=5;shownCount=0;goUntil=0;clock=0;speed=1;canFF=false;zaps=[];lead=null;news='';newsT=0;resetHazards();cpT=0;strikeArm=false;COL[NEUT]='#ff3df0';COL[RAIDER]='#ff3b30';
  buildPads();setSel(2);legend(P[watch?0:ME].f);shownTier=-1;
  if(!watch)look(P[ME].x,P[ME].y,2.8*Math.max(1,W/4300)); // open on your own base
 }
@@ -449,27 +450,34 @@ function asteroidWave(){
  }
  say2(`Asteroid wave sweeping in from the ${['west','northwest','north','northeast','east','southeast','south','southwest'][k]}`);
 }
-function event(){
+// each hazard runs on its own clock, so they can pile up on each other
+let due={a:0,b:0,r:0};
+const resetHazards=()=>due={a:55+Math.random()*25,b:90+Math.random()*30,r:70+Math.random()*20};
+function hazards(dt){
  const far=()=>{let x,y,n=0;do{x=300+Math.random()*(W-600);y=300+Math.random()*(W-600)}while(n++<40&&P.some(p=>Math.hypot(p.x-x,p.y-y)<600));return[x,y]};
- const pick=[];
- if(EX.a)pick.push(asteroidWave);
- if(EX.b&&!U.some(u=>u.k===MK))pick.push(()=>spawnBoss(...far()));
- if(EX.r&&!U.some(u=>u.k===HULK))pick.push(raid);
- if(pick.length)pick[Math.random()*pick.length|0]();
+ if(EX.a&&(due.a-=dt)<=0){due.a=45+Math.random()*30;asteroidWave()}
+ if(EX.b&&!U.some(u=>u.k===MK)&&(due.b-=dt)<=0){due.b=50+Math.random()*30;spawnBoss(...far())} // counts only while none is alive
+ if(EX.r&&(due.r-=dt)<=0){due.r=55+Math.random()*25;if(U.filter(u=>u.k===HULK).length<(P.length>8?2:1))raid()}
 }
 let EX={a:true,b:true,r:true}; // which extras are on, chosen in the start menu
 // the neutrals keep pace with the game: their strength follows the middle player's stage
-const midTier=()=>{const t=P.filter(p=>!p.dead).map(tier).sort((a,b)=>a-b);return T[t[t.length>>1]||0]};
 const midScore=()=>{const t=P.filter(p=>!p.dead).map(p=>p.score).sort((a,b)=>a-b);return t[t.length>>1]||0};
+// hazards hit between the middle and leading stage, and their health follows the biggest army's firepower
+const hazard=()=>{const t=P.filter(p=>!p.dead).map(tier).sort((a,b)=>a-b);return T[t.length?Math.round((t[t.length>>1]+t[t.length-1])/2):0]};
+const firepower=()=>{const d=P.map(()=>0);for(const u of U)if(u.p!==N)d[u.p.i]+=u.k[3]*(u.m||1)/u.k[4];return Math.max(0,...d)};
+// a hazard's hit takes a share of the victim's own health, so it still hurts at any stage
+const bite=(v,base,share)=>v.k&&!v.k.boss?Math.max(base,v.k[2]*(v.m||1)*share):base;
 function spawnBoss(x,y){
- const t=midTier(),hp=Math.max(15000,t[2]*60),pool=Math.max(40000,Math.round(midScore()*.08));
+ const t=hazard(),hp=Math.max(15000,t[2]*60,firepower()*6),pool=Math.max(40000,Math.round(midScore()*.08));
  U.push({p:N,k:MK,x,y,hp,max:hp,dmg:Math.max(250,t[3]*4),pool,cd:0});
  say2(`THE VOIDBEAST HAS AWOKEN: ${pool.toLocaleString()} points, shared by damage`);
 }
-function raid(){
- const a=Math.random()*6.283,dx=Math.cos(a),dy=Math.sin(a),r=W*.46,t=midTier(),hp=Math.max(9000,t[2]*45),pool=Math.max(30000,Math.round(midScore()*.05));
- U.push({p:N,k:HULK,x:W/2-dx*r,y:W/2-dy*r,to:[W/2+dx*r,W/2+dy*r],hp,max:hp,dmg:Math.max(150,t[3]*2),pool,cd:0,drop:1,a});
- say2('Raiders are warping in! Their Hulk launches attack craft');
+function raid(){ // in from the edge, straight over somebody's bunker, and out the far side
+ const a=Math.random()*6.283,x=W/2-Math.cos(a)*W*.46,y=W/2-Math.sin(a)*W*.46,alive=P.filter(p=>!p.dead),mark=alive[Math.random()*alive.length|0];
+ const dx=mark.x-x,dy=mark.y-y,d=Math.hypot(dx,dy)||1,clip=v=>Math.max(80,Math.min(W-80,v));
+ const t=hazard(),hp=Math.max(9000,t[2]*45,firepower()*4),pool=Math.max(30000,Math.round(midScore()*.05));
+ U.push({p:N,k:HULK,x,y,to:[clip(mark.x+dx/d*900),clip(mark.y+dy/d*900)],hp,max:hp,dmg:Math.max(150,t[3]*2),pool,cd:0,drop:1,a:Math.atan2(dy,dx)});
+ say2(`Raiders are warping in, heading for ${NAME[mark.i]}!`);
 }
 function raider(u,dt){
  const k=u.k;u.cd-=dt;
@@ -482,8 +490,8 @@ function raider(u,dt){
  u.scan-=dt;
  const tg=u.tg,reach=k[5]+k[12];
  if(tg&&dist(u,tg)<reach&&u.cd<=0){
-  u.cd=k[4];hurt(tg,u.dmg,N);
-  if(k[9])for(const v of U)if(v.p!==N&&v!==tg&&dist(v,tg)<k[9])hurt(v,u.dmg*.6,N);
+  const cut=k===HULK?.6:k===GUNSHIP?.4:.2;u.cd=k[4];hurt(tg,bite(tg,u.dmg,cut),N);
+  if(k[9])for(const v of U)if(v.p!==N&&v!==tg&&dist(v,tg)<k[9])hurt(v,bite(v,u.dmg*.6,cut*.6),N);
   const w=k===HULK?'plasma':k===GUNSHIP?'plasma':'laser';
   shots.push([u.x,u.y,tg.x,tg.y,RAIDER,LIFE[w],w,LIFE[w]]);sfx(w,u.x,u.y);
  }
@@ -493,8 +501,8 @@ function raider(u,dt){
  if(d>20){u.a=Math.atan2(dy,dx);u.x+=dx/d*k[6]*dt;u.y+=dy/d*k[6]*dt}
  else if(k===HULK){u.hp=0;say2('The Raider Hulk got away');return}
  if(k===HULK&&(u.drop-=dt)<=0){
-  u.drop=4;if(U.filter(v=>v.p===N&&!v.k.boss).length>=70)return;
-  const t=midTier();
+  u.drop=4;if(U.filter(v=>v.p===N&&!v.k.boss).length>=100)return;
+  const t=hazard();
   for(let n=0;n<8;n++){const kk=n<6?SKIFF:GUNSHIP,m=kk===SKIFF?1.2:3.5;
    U.push({p:N,k:kk,x:u.x+Math.random()*120-60,y:u.y+Math.random()*120-60,hp:Math.max(kk[2],t[2]*m),dmg:Math.max(kk[3],t[3]*(kk===SKIFF?.8:2)),life:30,cd:0})}
  }
@@ -504,7 +512,7 @@ function beast(u,dt){
  u.cd-=dt; // it stays until somebody kills it
  const to=tg||{x:W/2,y:W/2},d=Math.hypot(to.x-u.x,to.y-u.y)||1;
  u.a=Math.atan2(to.y-u.y,to.x-u.x);
- if(tg&&d<u.k[5]+u.k[12]){if(u.cd<=0){u.cd=u.k[4];for(const v of U)if(v.p!==N&&dist(v,tg)<u.k[9])hurt(v,u.dmg||u.k[3],N);shots.push([u.x,u.y,tg.x,tg.y,NEUT,.4,'plasma',.4]);sfx('plasma',u.x,u.y)}}
+ if(tg&&d<u.k[5]+u.k[12]){if(u.cd<=0){u.cd=u.k[4];for(const v of U)if(v.p!==N&&dist(v,tg)<u.k[9])hurt(v,bite(v,u.dmg||u.k[3],.6),N);shots.push([u.x,u.y,tg.x,tg.y,NEUT,.4,'plasma',.4]);sfx('plasma',u.x,u.y)}}
  else if(d>20){u.x+=(to.x-u.x)/d*u.k[6]*dt;u.y+=(to.y-u.y)/d*u.k[6]*dt}
 }
 function extras(dt){
@@ -521,10 +529,10 @@ function extras(dt){
    const w=n.indexOf(top);c.o=top>=8&&n.every((v,i)=>i===w||v<top||P[i].ally===w)?w:-1} // allies don't contest each other
   for(const c of CP)if(c.o>=0){const p=P[c.o],pay=Math.round(cpPay(p)*catchUp(p));p.score+=pay;p.src.points+=pay}}
  for(const z of zaps){if((z.t-=dt)>0)continue;const by=z.p<NEUT?P[z.p]:N;
-  for(const u of U)if(u.p!==by&&Math.hypot(u.x-z.x,u.y-z.y)<z.r)hurt(u,z.d,by);
+  for(const u of U)if(u.p!==by&&Math.hypot(u.x-z.x,u.y-z.y)<z.r)hurt(u,z.p<NEUT?z.d:bite(u,z.d,.6),by);
   if(z.p<NEUT)fxBig(z.x,z.y,z.p,'zap',.45);else fxBig(z.x,z.y,z.p,'meteor',.6)}
  zaps=zaps.filter(z=>z.t>0);
- if((eventT-=dt)<=0){eventT=45+Math.random()*30;event()}
+ hazards(dt);
 }
 function step(dt){
  clock+=dt;
@@ -833,7 +841,7 @@ function meteor(q){
 function draw(){
  scenery();scorches();
  for(const u of [...U].sort((a,b)=>a.k[7]-b.k[7]))icon(u);
- for(const p of P){if(p.dead){wreck(p);continue}BASES[p.f](p);const tr=trimOf(COL[p.i]);
+ for(const p of P){if(p.dead){wreck(p);continue}BASES[p.f](p);const tr=null;
   if(tr){g.strokeStyle=COL[p.i];g.lineWidth=9;g.beginPath();g.ellipse(p.x,p.y+6,92,58,0,0,7);g.stroke();g.strokeStyle=tr;g.setLineDash([18,18]);g.stroke();g.setLineDash([])}}
  for(const s of shots)effect(s);
  for(const p of P.filter(p=>!p.dead))p.ships.forEach((s,n)=>{
@@ -881,21 +889,21 @@ function sprite(k,pi,dir){
  for(let d=Math.ceil(k[12]*.35);d>0;d--){hull(d);q.fillStyle=mix(col,0,.68);q.fill(path,'evenodd')}
  hull(0);
  const lx=(-Math.cos(rot)-Math.sin(rot))*7,ly=(Math.sin(rot)-Math.cos(rot))*7; // screen top-left, in hull space
- gr=q.createLinearGradient(lx,ly,-lx,-ly);gr.addColorStop(0,mix(col,255,.65));gr.addColorStop(.5,col);gr.addColorStop(1,mix(col,0,.5));
- q.fillStyle=gr;q.fill(path,'evenodd');q.lineWidth=.8;q.strokeStyle='#ffffff99';q.stroke(path);
+ gr=q.createLinearGradient(lx,ly,-lx,-ly);gr.addColorStop(0,mix(col,255,.2));gr.addColorStop(.5,col);gr.addColorStop(1,mix(col,0,.28));
+ q.fillStyle=gr;q.fill(path,'evenodd');q.lineWidth=.8;q.strokeStyle=k.col?'#ff3b30':mix(col,0,.55);q.stroke(path);
  const spot=(x,y,rx,ry,c)=>{q.fillStyle=c;q.beginPath();q.ellipse(x,y,rx,ry,0,0,7);q.fill()};
- const trim=!k.col&&trimOf(COL[pi]);
+ 
  if(f===1){ // chitin ridges and glowing eyes
   q.save();q.clip(path,'evenodd');q.strokeStyle=mix(col,0,.45);q.lineWidth=.6;for(let y=0;y<9;y+=3.2){q.beginPath();q.moveTo(-6,y);q.quadraticCurveTo(0,y+2.6,6,y);q.stroke()}q.restore();
   for(const x of[-1.4,1.4])spot(x,-3.6,1.1,1.4,'#eaff6a')}
  else if(f===2){ // bright facets and a white heart
-  q.save();q.clip(path,'evenodd');q.strokeStyle='#ffffffbb';q.lineWidth=.6;for(const x of[-9,-4,4,9]){q.beginPath();q.moveTo(0,0);q.lineTo(x,-11);q.moveTo(0,0);q.lineTo(x,11);q.stroke()}q.restore();
+  q.save();q.clip(path,'evenodd');q.strokeStyle='#ffffff55';q.lineWidth=.6;for(const x of[-9,-4,4,9]){q.beginPath();q.moveTo(0,0);q.lineTo(x,-11);q.moveTo(0,0);q.lineTo(x,11);q.stroke()}q.restore();
   q.lineWidth=1.6;q.strokeStyle=mix(col,255,.7);q.stroke(path);spot(0,-.3,1.3,1.8,'#ffffff')}
  else if(f>2)markings(q,path,f,col,spot);
  else if(k.col){ // raiders: black plate, red seams and eyes
   q.lineWidth=1.1;q.strokeStyle='#ff3b30';q.stroke(path);for(const x of[-1.7,1.7])spot(x,-1.5,1,1.3,'#ff6a4d');spot(0,2.5,2.4,.6,'#ff3b30')}
  else{spot(0,-1,1.8,3,'#0b1830');spot(-.5,-2,.8,.8,'#bff4ff')}
- if(trim){q.save();q.clip(path,'evenodd');q.fillStyle=trim;q.fillRect(-13,1,26,3.6);q.restore()}
+ 
  sprPx+=c.width*c.height;return SPR[key]={c,R};
 }
 function icon(u){
@@ -1243,7 +1251,7 @@ function evolved(t){
 }
 // faction badges: hexagon = Legion, claws = Brood, diamond = Radiant
 const BADGE=['M0-10L9-5V5L0 10L-9 5V-5Z','M0-10L3-3L10-7L7 2L9 9L2 5L0 10L-2 5L-9 9L-7 2L-10-7L-3-3Z','M0-11L8 0L0 11L-8 0Z'];
-const badge=(f,col,title)=>`<svg width="13" height="13" viewBox="-12 -12 24 24" role="img" aria-label="${title}"><title>${title}</title><path d="${BADGE[f||0]}" fill="${col}" stroke="#fff" stroke-width="2"/>${trimOf(col)?`<path d="M-9-2H9V3H-9Z" fill="${trimOf(col)}"/>`:''}</svg>`;
+const badge=(f,col,title)=>`<svg width="13" height="13" viewBox="-12 -12 24 24" role="img" aria-label="${title}"><title>${title}</title><path d="${BADGE[f||0]}" fill="${col}" stroke="#fff" stroke-width="2"/></svg>`;
 // ---- the five later factions: same stats, their own names, shapes, weapons, ships, bunkers and music ----
 FACTIONS.push('Sylvan','Verdant','Aether','Saurian','Synthesis');
 const MORE=[
@@ -1733,8 +1741,8 @@ function minimap(){ // bottom right
  g.fillStyle='#000';g.beginPath();g.arc(o+MM/2,o+MM/2,PR*f,0,7);g.fill();
  for(const u of U){g.fillStyle=COL[u.p.i];g.fillRect(o+u.x*f-2,o+u.y*f-2,4,4)}
  for(const c of CP){g.fillStyle=c.o<0?'#ffd84a':COL[c.o];g.font='20px sans-serif';g.textAlign='center';g.fillText('◆',o+B[c.i][0]*f,o+B[c.i][1]*f-12)}
- for(const u of U)if(u.p===N){g.fillStyle=COL[colOf(u)];g.beginPath();g.arc(u.x*f,u.y*f,u.k.boss?15:4,0,7);g.fill();if(u.k.boss){g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}}
- for(const p of P){if(p.dead)continue;g.fillStyle=COL[p.i];g.fillRect(o+p.x*f-7,o+p.y*f-7,14,14);if(trimOf(COL[p.i])){g.fillStyle=trimOf(COL[p.i]);g.fillRect(o+p.x*f-7,o+p.y*f-2,14,4);g.fillStyle=COL[p.i]}for(const s of p.ships){const X=o+s.x*f,Y=o+s.y*f;g.beginPath();g.moveTo(X,Y-8);g.lineTo(X+8,Y);g.lineTo(X,Y+8);g.lineTo(X-8,Y);g.closePath();g.fillStyle=COL[p.i];g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
+ for(const u of U)if(u.p===N){g.fillStyle=COL[colOf(u)];g.beginPath();g.arc(u.x*f,u.y*f,u.k.boss?15:4,0,7);g.fill();if(u.k.boss){g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.strokeStyle='#ff3b30';g.beginPath();g.arc(u.x*f,u.y*f,22+6*Math.sin(Date.now()/160),0,7);g.stroke()}}
+ for(const p of P){if(p.dead)continue;g.fillStyle=COL[p.i];g.fillRect(o+p.x*f-7,o+p.y*f-7,14,14);for(const s of p.ships){const X=o+s.x*f,Y=o+s.y*f;g.beginPath();g.moveTo(X,Y-8);g.lineTo(X+8,Y);g.lineTo(X,Y+8);g.lineTo(X-8,Y);g.closePath();g.fillStyle=COL[p.i];g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
  mapBooms(g,f);
  g.fillStyle='#ff9a3c';for(const q of zaps)if(q.p===NEUT&&q.t<1.6){g.beginPath();g.arc(q.x*f,q.y*f,4,0,7);g.fill()}
  g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(o+(vx-cv.width/2/view())*f,o+(vy-cv.height/2/view())*f,cv.width/view()*f,cv.height/view()*f);
@@ -1769,7 +1777,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<16;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.28';
+const VERSION='1.29';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
