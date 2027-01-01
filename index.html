@@ -23,7 +23,7 @@ main{max-width:min(2600px,98vw);margin:auto;padding:8px}
 #mm{display:block;width:100%;height:100%}
 #pads{position:absolute;inset:0;pointer-events:none}
 #pads button{position:absolute;pointer-events:auto;width:28px;height:28px;margin:-14px 0 0 -14px;padding:0;font-size:13px;border-radius:50%;background:#0b1630cc;color:#fff;border:2px solid #9cc4ff;touch-action:none}
-#scv{position:absolute;width:30px;height:30px;margin:-15px;background:#43d6c5;border:3px solid #0b1220;border-radius:8px 8px 14px 14px;cursor:grab;pointer-events:none;transition:left .12s,top .12s}
+#scv{position:absolute;width:22px;height:22px;margin:-11px;background:#43d6c5;clip-path:polygon(50% 0,62% 35%,100% 38%,70% 61%,81% 98%,50% 76%,19% 98%,30% 61%,0 38%,38% 35%);cursor:grab;pointer-events:none;transition:left .12s,top .12s}
 @media(max-width:700px){#wrap{flex-direction:column;align-items:stretch}#legend{order:3}#sel{width:min(330px,100%);margin:auto;position:static}}
 h1{margin:0;font-size:28px}
 #hud{margin:6px 0;text-align:left;line-height:1.7}
@@ -46,6 +46,7 @@ html{scrollbar-gutter:stable}
 #count{position:fixed;z-index:7;transform:translate(-50%,-50%);pointer-events:none;text-align:center;text-shadow:0 0 12px #000,0 0 4px #000}#count[hidden]{display:none}
 #count b{display:block;font-size:110px;line-height:1;color:#ffd84a}#count small{display:block;font-size:17px;white-space:nowrap}
 #notes{max-width:340px;margin:10px auto 0;text-align:left;font-size:13px;line-height:1.4;border:1px solid #6ea8ff44;background:#ffffff08;padding:8px 12px}
+#notes h4{margin:10px 0 0;font-size:13px;border-bottom:1px solid #6ea8ff44}
 #notes summary{cursor:pointer;font-weight:700;color:#ffd84a}#notes ul{margin:6px 0 0;padding-left:18px}#notes li{margin:3px 0}
 #notes kbd{font:inherit;font-size:12px;border:1px solid var(--mute);border-radius:3px;padding:0 5px}
 #opts{position:fixed;inset:0;z-index:30;background:#060a12b3;display:flex;align-items:center;justify-content:center;overflow:auto}#opts[hidden]{display:none}
@@ -69,16 +70,16 @@ body.solo :is(#host,#join,#code,#lobby,#players,#menu hr){display:none}
 #help h3{margin:0 0 6px;font-size:15px;color:#ffd84a}#help ul{margin:0;padding-left:18px}#help li{margin:4px 0}
 #help kbd{font:inherit;font-size:12px;border:1px solid var(--mute);border-radius:3px;padding:0 5px;white-space:nowrap}
 #menubox{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:36px;padding:16px}
-#brief{display:none;width:min(440px,100%);box-sizing:border-box;border:1px solid #6ea8ff44;background:#ffffff08;padding:14px 18px;font-size:14px;line-height:1.45}
-body.inlobby #brief{display:block}
-body.inlobby #menubox{flex-wrap:nowrap}body.inlobby #menubox>div{flex:0 1 340px;min-width:0}body.inlobby #brief{flex:0 1 440px;min-width:0}
-@media(max-width:640px){body.inlobby #menubox{flex-direction:column;align-items:center}body.inlobby #menubox>div,body.inlobby #brief{flex:none;width:min(400px,100%)}body.inlobby #brief{order:-1}}
+#brief{width:min(440px,100%);box-sizing:border-box;border:1px solid #6ea8ff44;background:#ffffff08;padding:14px 18px;font-size:14px;line-height:1.45}
+#menubox{flex-wrap:nowrap}#menubox>div{flex:0 1 340px;min-width:0}#brief{flex:0 1 440px;min-width:0}
+@media(max-width:640px){#menubox{flex-direction:column;align-items:center}#menubox>div,#brief{flex:none;width:min(400px,100%)}#brief{order:1}}
 body.guest :is(#menu label:has(#bots,#len,#win,#watchOnly),#extras,#start,#host,#menu hr,#code,#join){display:none}
 #brief h2{margin:0 0 6px;font-size:20px}#brief h3{margin:14px 0 6px;font-size:15px;color:#ffd84a}#brief ul{margin:0;padding-left:18px}#brief li{margin:4px 0}#brief p{color:var(--ink)}
 #brief dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;align-items:baseline}#brief dt{white-space:nowrap}#brief dd{margin:0}
 #brief kbd{font:inherit;font-size:12px;border:1px solid var(--mute);border-radius:3px;padding:0 5px}
 .guide .row{display:flex;justify-content:space-around;gap:4px}.guide figure{margin:0;text-align:center;font-size:12px;color:var(--mute);min-width:0}
 .guide .row img{width:100%;max-width:120px;height:auto}
+.guide .row{display:grid!important;grid-template-columns:repeat(4,1fr)}
 .guide .thing{display:flex;gap:12px;align-items:center;margin:8px 0}.guide .thing img{width:72px;flex:none}.guide .thing p{margin:0;color:var(--ink)}
 .guide p{color:var(--ink)}#help .guide{max-width:620px}#help .guide h3{color:#ffd84a}
 #board{width:100%;table-layout:fixed;border-collapse:collapse;margin:6px 0 4px;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.3}
@@ -121,7 +122,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 </fieldset>
 <label>Game length<select id="len"><option value="1">Quick</option><option value="0.55">Classic</option></select></label>
 <label>Victory<select id="win"><option value="last">Last one standing</option><option value="points">Points or last one standing</option></select></label>
-<label>Faction<select id="faction"><option value="0">Legion (machines)</option><option value="1">Brood (creatures)</option><option value="2">Radiant (crystal)</option><option value="r">Random</option></select></label>
+<label>Faction<select id="faction"><option value="0">Legion (machines)</option><option value="1">Brood (creatures)</option><option value="2">Radiant (crystal)</option><option value="3">Sylvan (star elves)</option><option value="4">Verdant (living plants)</option><option value="5">Aether (spirits)</option><option value="6">Saurian (war crocodiles)</option><option value="7">Synthesis (cube collective)</option><option value="r">Random</option></select></label>
 <div>Your color</div><div id="colors" role="group" aria-label="Your color"></div>
 <button id="start">Start game</button>
 <hr><button id="host">Create lobby for friends</button>
@@ -129,30 +130,37 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <p id="lobby" role="status"></p>
 <ul id="players" aria-label="Players in the lobby"></ul>
 <p><button id="menuMusic">Music on</button><button id="menuVol">Volume (Esc)</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
-<details id="notes" open><summary>What's new in v1.25</summary><ul>
+<details id="notes" open><summary>What's new: the last 5 releases</summary>
+<h4>v1.26</h4><ul>
+<li>The game guide, goals and controls now show on the start page, not just in a lobby.</li>
+<li>Five new factions: Sylvan, Verdant, Aether, Saurian and Synthesis, each with its own units, ships, bunker and music.</li>
+<li>Release notes now list the last five versions.</li>
+<li>The army selector is now a smaller star.</li>
+<li>The 16 colors are further apart, and the second eight are striped.</li>
+</ul>
+<h4>v1.25</h4><ul>
 <li>The Voidbeast is now a huge boss with a health bar.</li>
 <li>Bunker, boss and Hulk rewards are split by damage done.</li>
 <li>New neutral Raiders warp in to cause havoc.</li>
 <li>Checkboxes in the start menu turn asteroids, the boss and the Raiders on or off.</li>
+</ul>
+<h4>v1.24</h4><ul>
 <li>Up to 16 players, on a bigger map with eight new colors.</li>
 <li>Watch only is now a checkbox that works with any number of computer players.</li>
+</ul>
+<h4>v1.23</h4><ul>
 <li>Orbital strike damage grows with your stage.</li>
-<li>Arming the strike is now obvious, and clicking outside the ring, right-clicking or Esc cancels it.</li>
+<li>An armed strike is obvious, and easy to cancel.</li>
 <li>Asteroid showers are now a wave of rocks that sweeps across the map.</li>
-<li>Bunkers toughen more slowly, and their upgrade adds less: +10% toughness, with shield, guns and targets stopping at level 5.</li>
-<li>Bunker explosions show on the minimap.</li>
-<li>Bots mix in tactics: flanks, pincers, feints, feigned retreats and raids on control points.</li>
-<li>The text under the scoreboard keeps a fixed height instead of jumping.</li>
-<li>Bunkers grow with their owner's stage: tougher, with harder-hitting guns. The number on a bunker now shows its real strength.</li>
-<li>When your bunker is attacked, the edge of your screen flashes red, an alarm sounds and a message appears.</li>
-<li>Upgrades rebalanced: spawning +10% per level, toughness +12%, and the bunker upgrade now repairs 10%.</li>
-<li>The scoreboard shows each bunker's health and its two last stands.</li>
-<li>Combat sounds come from where you're looking.</li>
-<li>Truces come with reasons.</li>
-<li>The Brood theme is pitched higher so it's easier to hear.</li>
+<li>Bunkers toughen more slowly. Their upgrade adds 10% toughness and repairs 10%.</li>
 <li>Bots sprint home when a damaged bunker is hit.</li>
-<li>Overtime: from 15:00 every bunker burns down and repairs stop, so games always end.</li>
-</ul></details>
+</ul>
+<h4>v1.22</h4><ul>
+<li>Bots mix in tactics: flanks, pincers, feints, feigned retreats and raids on control points.</li>
+<li>Bunker explosions show on the minimap.</li>
+<li>A new strategy tip in How to play.</li>
+</ul>
+</details>
 </div>
 <aside id="brief" aria-label="About the game">
 <h2>Welcome to powerCreeps</h2>
@@ -165,7 +173,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <li>Every beacon that isn’t a starting base is a control point ◆. Have the most units there, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points.</li>
 <li>Hit the leader ★ for a 50% bonus, and finish off bunkers for big rewards. Computer players go after badly damaged bunkers.</li></ul>
 <h3>Controls</h3>
-<dl><dt>Army selector</dt><dd>The minimap on the right. Drag the worker (the square in your color) onto a beacon to send your army there (<kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd>)</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Select ship 1, ship 2 or both</dd><dt>Left or right click</dt><dd>Both do the same: click a ship to select it, then click the map to move it</dd><dt><kbd>T</kbd></dt><dd>Patrol: then click the far point</dd><dt><kbd>H</kbd> <kbd>G</kbd></dt><dd>Hold units at beacons, release them</dd><dt><kbd>F</kbd></dt><dd>Fall back</dd><dt><kbd>Q</kbd> <kbd>W</kbd></dt><dd>Orbital strike (click near your bunker), speed burst</dd><dt><kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></dt><dd>Pick an upgrade when one is ready</dd><dt>Drag the map</dt><dd>Look around</dd><dt>Scroll wheel</dt><dd>Zoom toward the cursor</dd><dt>Minimap</dt><dd>Drag the worker or tap a beacon to send your army; tap empty space to move the camera</dd><dt><kbd>Space</kbd> <kbd>E</kbd> <kbd>M</kbd></dt><dd>Pause, effects, music</dd></dl>
+<dl><dt>Army selector</dt><dd>The minimap on the right. Drag the worker (the star in your color) onto a beacon to send your army there (<kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd>)</dd><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Select ship 1, ship 2 or both</dd><dt>Left or right click</dt><dd>Both do the same: click a ship to select it, then click the map to move it</dd><dt><kbd>T</kbd></dt><dd>Patrol: then click the far point</dd><dt><kbd>H</kbd> <kbd>G</kbd></dt><dd>Hold units at beacons, release them</dd><dt><kbd>F</kbd></dt><dd>Fall back</dd><dt><kbd>Q</kbd> <kbd>W</kbd></dt><dd>Orbital strike (click near your bunker), speed burst</dd><dt><kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></dt><dd>Pick an upgrade when one is ready</dd><dt>Drag the map</dt><dd>Look around</dd><dt>Scroll wheel</dt><dd>Zoom toward the cursor</dd><dt>Minimap</dt><dd>Drag the worker or tap a beacon to send your army; tap empty space to move the camera</dd><dt><kbd>Space</kbd> <kbd>E</kbd> <kbd>M</kbd></dt><dd>Pause, effects, music</dd></dl>
 </aside>
 </div></div>
 <div id="opts" role="dialog" aria-modal="true" aria-label="Game menu" hidden><div>
@@ -198,7 +206,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <div><h3>Your bunker</h3><ul><li>Four guns fire on anything inside its ring.</li><li>The shield soaks damage and recharges after 6 quiet seconds.</li><li>At half and quarter health it lets off a blast that wipes nearby attackers.</li></ul></div>
 <div><h3>Truces</h3><ul><li>Offer one under the scoreboard. It starts when the other player accepts, and allies can’t hurt each other.</li><li>One ally at a time. Either side can end it, with 5 seconds’ notice.</li><li>All truces end when two players are left.</li></ul></div>
 <div><h3>Scoring bonuses</h3><ul><li><b>Control points ◆:</b> every beacon that isn’t a starting base. Have the most units there, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points.</li><li><b>Leader bounty:</b> units of the leader (★) are worth 50% more.</li><li><b>Bunker kill:</b> 100,000 points plus a tenth of the owner’s score, split by how much damage each attacker did.</li><li><b>Catch-up:</b> once the leader has 100,000, anyone below half the leader’s score earns more from kills and control points, up to double.</li><li><b>Voidbeast and Raider Hulk:</b> the reward is split by damage done.</li></ul></div>
-<div><h3>Stages and events</h3><ul><li>100 stages. After the last, every 1.5 million points adds 30% more health and damage to new units.</li><li>Legion, Brood and Radiant look and sound different but are equally strong. Computer players get a mix.</li><li>Extras you can switch off in the start menu: asteroid waves, the Voidbeast boss and the Raiders.</li></ul></div>
+<div><h3>Stages and events</h3><ul><li>100 stages. After the last, every 1.5 million points adds 30% more health and damage to new units.</li><li>The eight factions look and sound different but are equally strong. Computer players get a mix.</li><li>Extras you can switch off in the start menu: asteroid waves, the Voidbeast boss and the Raiders.</li></ul></div>
 <div><h3>Mouse and sound</h3><ul><li>Left and right click do the same thing.</li><li>Drag the map to look around.</li><li>Scroll the mouse wheel over the map to zoom. The page only scrolls while the game is paused or the menu is open.</li><li><kbd>Esc</kbd> opens the menu: volume, new game and the game log.</li><li><kbd>Space</kbd> pauses. <kbd>E</kbd> toggles effects, <kbd>M</kbd> music.</li></ul></div>
 </div><div class="guide"></div></details>
 </section><aside id="sel" aria-label="Army selector"><div id="hud"><div id="me"></div><div id="them"></div><div id="truce"></div></div><div id="radar"><b>Army selector</b><div id="scope"><canvas id="mm" width="640" height="640" aria-label="Minimap"></canvas><div id="pads"></div></div><small>Drag the worker onto a beacon, or tap one. The middle is off. Tap empty space to move the camera.</small></div></aside></div>
@@ -313,7 +321,8 @@ const zMax=()=>8*Math.max(1,W/4300);
 function look(x,y,nz){z=Math.max(1,Math.min(zMax(),nz));
  const clamp=(v,half)=>{if(half>=W/2)return W/2;const h=z<2?half:Math.min(half,420);return Math.max(h,Math.min(W-h,v))}; /* zoomed in, the camera can centre on a base */
  vx=clamp(x,cv.width/2/view());vy=clamp(y,cv.height/2/view())}
-const PAL=['#43d6c5','#ff8a4c','#c792ff','#ffd84a','#ff5d73','#6ea8ff','#9be05a','#f2f2f2','#ff7ad9','#00d5ff','#6a62ff','#d4ff00','#b87745','#c22e4f','#23a066','#8a97ad'],PNAME=['Teal','Orange','Purple','Gold','Red','Blue','Green','White','Pink','Cyan','Indigo','Lime','Brown','Maroon','Forest','Slate'];
+const PAL=['#43d6c5','#ff8a4c','#b06cff','#ffd84a','#ff3838','#6ea8ff','#9be05a','#f2f2f2','#ff3fc4','#3446e8','#9c5a28','#9c1440','#0f8a43','#93920f','#66748c','#b8ffd9'],PNAME=['Teal','Orange','Purple','Gold','Red','Blue','Green','White','Pink (striped)','Navy (striped)','Brown (striped)','Maroon (striped)','Forest (striped)','Olive (striped)','Slate (striped)','Mint (striped)'];
+const trimOf=col=>{const i=PAL.indexOf(col);return i<8?null:i===15?'#14202e':'#fff'};
 const NEUT=16; // the colour and owner number for things that belong to nobody
 let COL=[...PAL],NAME=[...PNAME],picks={0:0}; // picks: lobby slot -> colour
 const SPOTS=[5,1,7,3,0,4,6,2],SPOTS16=[0,8,4,12,2,10,6,14,1,9,5,13,3,11,7,15]; // spread starts out first
@@ -814,7 +823,8 @@ function meteor(q){
 function draw(){
  scenery();scorches();
  for(const u of [...U].sort((a,b)=>a.k[7]-b.k[7]))icon(u);
- for(const p of P)p.dead?wreck(p):[station,hiveBase,prismBase][p.f](p);
+ for(const p of P){if(p.dead){wreck(p);continue}BASES[p.f](p);const tr=trimOf(COL[p.i]);
+  if(tr){g.strokeStyle=COL[p.i];g.lineWidth=9;g.beginPath();g.ellipse(p.x,p.y+6,92,58,0,0,7);g.stroke();g.strokeStyle=tr;g.setLineDash([18,18]);g.stroke();g.setLineDash([])}}
  for(const s of shots)effect(s);
  for(const p of P.filter(p=>!p.dead))p.ships.forEach((s,n)=>{
   const on=!watch&&p.i===ME&&(sel===2||sel===n);
@@ -822,7 +832,7 @@ function draw(){
    if(s.to){g.setLineDash([10,10]);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.to[0],s.to[1]);g.stroke()}
    g.setLineDash([14,8]);g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.arc(s.x,s.y-10,70,0,7);g.stroke();g.setLineDash([]);
   }
-  [saucer,broodCarrier,radiantCarrier][p.f](s,p,on);
+  CARRIERS[p.f](s,p,on);
    });
  for(const p of P)if(!p.dead)healthBar(p);
  { // darken the edges of the view so the middle stands out
@@ -857,22 +867,25 @@ function sprite(k,pi,dir){
  const hull=(dy)=>{q.setTransform(S,0,0,S,R*S,R*S+dy*S);q.rotate(rot);q.scale(s,s)};
  hull(0);
  let gr=q.createRadialGradient(0,9,0,0,9,7);gr.addColorStop(0,'#fff');gr.addColorStop(.4,'#7fdcff');gr.addColorStop(1,'#7fdcff00');
- q.fillStyle=gr;if(f!==1)q.fillRect(-8,2,16,15); // creatures have no engines
+ q.fillStyle=gr;if(f!==1&&f!==4&&f!==5)q.fillRect(-8,2,16,15); // creatures, plants and spirits have no engines
  for(let d=Math.ceil(k[12]*.35);d>0;d--){hull(d);q.fillStyle=mix(col,0,.68);q.fill(path,'evenodd')}
  hull(0);
  const lx=(-Math.cos(rot)-Math.sin(rot))*7,ly=(Math.sin(rot)-Math.cos(rot))*7; // screen top-left, in hull space
  gr=q.createLinearGradient(lx,ly,-lx,-ly);gr.addColorStop(0,mix(col,255,.65));gr.addColorStop(.5,col);gr.addColorStop(1,mix(col,0,.5));
  q.fillStyle=gr;q.fill(path,'evenodd');q.lineWidth=.8;q.strokeStyle='#ffffff99';q.stroke(path);
  const spot=(x,y,rx,ry,c)=>{q.fillStyle=c;q.beginPath();q.ellipse(x,y,rx,ry,0,0,7);q.fill()};
+ const trim=!k.col&&trimOf(COL[pi]);
  if(f===1){ // chitin ridges and glowing eyes
   q.save();q.clip(path,'evenodd');q.strokeStyle=mix(col,0,.45);q.lineWidth=.6;for(let y=0;y<9;y+=3.2){q.beginPath();q.moveTo(-6,y);q.quadraticCurveTo(0,y+2.6,6,y);q.stroke()}q.restore();
   for(const x of[-1.4,1.4])spot(x,-3.6,1.1,1.4,'#eaff6a')}
  else if(f===2){ // bright facets and a white heart
   q.save();q.clip(path,'evenodd');q.strokeStyle='#ffffffbb';q.lineWidth=.6;for(const x of[-9,-4,4,9]){q.beginPath();q.moveTo(0,0);q.lineTo(x,-11);q.moveTo(0,0);q.lineTo(x,11);q.stroke()}q.restore();
   q.lineWidth=1.6;q.strokeStyle=mix(col,255,.7);q.stroke(path);spot(0,-.3,1.3,1.8,'#ffffff')}
+ else if(f>2)markings(q,path,f,col,spot);
  else if(k.col){ // raiders: black plate, red seams and eyes
   q.lineWidth=1.1;q.strokeStyle='#ff3b30';q.stroke(path);for(const x of[-1.7,1.7])spot(x,-1.5,1,1.3,'#ff6a4d');spot(0,2.5,2.4,.6,'#ff3b30')}
  else{spot(0,-1,1.8,3,'#0b1830');spot(-.5,-2,.8,.8,'#bff4ff')}
+ if(trim){q.save();q.clip(path,'evenodd');q.fillStyle=trim;q.fillRect(-13,1,26,3.6);q.restore()}
  sprPx+=c.width*c.height;return SPR[key]={c,R};
 }
 function icon(u){
@@ -1220,7 +1233,138 @@ function evolved(t){
 }
 // faction badges: hexagon = Legion, claws = Brood, diamond = Radiant
 const BADGE=['M0-10L9-5V5L0 10L-9 5V-5Z','M0-10L3-3L10-7L7 2L9 9L2 5L0 10L-2 5L-9 9L-7 2L-10-7L-3-3Z','M0-11L8 0L0 11L-8 0Z'];
-const badge=(f,col,title)=>`<svg width="13" height="13" viewBox="-12 -12 24 24" role="img" aria-label="${title}"><title>${title}</title><path d="${BADGE[f||0]}" fill="${col}" stroke="#fff" stroke-width="2"/></svg>`;
+const badge=(f,col,title)=>`<svg width="13" height="13" viewBox="-12 -12 24 24" role="img" aria-label="${title}"><title>${title}</title><path d="${BADGE[f||0]}" fill="${col}" stroke="#fff" stroke-width="2"/>${trimOf(col)?`<path d="M-9-2H9V3H-9Z" fill="${trimOf(col)}"/>`:''}</svg>`;
+// ---- the five later factions: same stats, their own names, shapes, weapons, ships, bunkers and music ----
+FACTIONS.push('Sylvan','Verdant','Aether','Saurian','Synthesis');
+const MORE=[
+{f:3, // space elves
+ names:'Leafling,Bladedancer,Sunflare,Bowsinger,Thornshot,Stag Rider,Moonstrider,Dartwing,Duelist,Starbow,Crescent Sail,Glaive Thrower,Silver Strider,Dawn Moth,Swiftspear,Ivory Colossus,Moonwell Orb,Tempest Singer,Sky Heron,Swan Galleon,Bladewarden,Archer Host,White Giant,Nova Bloom,Comet Lance,Star Queen,World Swan,Aegis Lord,Spellblade,High Marshal,Twilight Lance,Moon Titan,Dusk Wing,Autarch,World Singer,Ivory Titan,Starfather',
+ arms:{melee:'melee',flame:'prism',acid:'shard',tracer:'spine',laser:'laser',missile:'shard',shell:'plasma',plasma:'prism',lightning:'lightning',rail:'rail'},
+ g:['M0-11Q7-2 3 6L0 11L-3 6Q-7-2 0-11ZM0-6L-.6 7H.6Z','M0-11L3-2Q9-3 11-9Q11 3 3 5L0 11L-3 5Q-11 3-11-9Q-9-3-3-2Z','M0-9Q6-8 6-1L10 4L4 3L0 10L-4 3L-10 4L-6-1Q-6-8 0-9ZM0-5A2.5 2.5 0 1 0 .1-5Z','M-1-11H1L2 0Q8-2 9-9Q12 4 2 6L0 11L-2 6Q-12 4-9-9Q-8-2-2 0Z','M0-11L4-4L3 1L10 9L3 6L0 11L-3 6L-10 9L-3 1L-4-4Z','M-2-10H2L3-3Q8-4 9-11Q13 2 4 3L7 11L0 7L-7 11L-4 3Q-13 2-9-11Q-8-4-3-3Z','M0-11Q3-5 2 0L11 3L3 5L6 11L0 7L-6 11L-3 5L-11 3L-2 0Q-3-5 0-11Z','M0-11Q10-6 9 4L4 1L5 10L0 5L-5 10L-4 1L-9 4Q-10-6 0-11Z'],
+ a:['M0-10Q2-3 11-7Q8 3 2 3L0 10L-2 3Q-8 3-11-7Q-2-3 0-10Z','M0-11Q3-2 11 4Q5 4 3 2L4 9L0 5L-4 9L-3 2Q-5 4-11 4Q-3-2 0-11Z','M0-6Q5-12 11-9Q6-6 7 0Q10 7 3 10Q4 4 0 4Q-4 4-3 10Q-10 7-7 0Q-6-6-11-9Q-5-12 0-6Z','M0-11L2-3L11 0L3 2L6 11L0 6L-6 11L-3 2L-11 0L-2-3Z','M0-11Q4-6 3-2Q11-4 11 6Q7 1 3 3L0 11L-3 3Q-7 1-11 6Q-11-4-3-2Q-4-6 0-11Z','M0-11L3-5L9-11L8-1L11 7L4 4L0 11L-4 4L-11 7L-8-1L-9-11L-3-5Z']},
+{f:4, // living plants
+ names:'Seedling,Bramble,Puffcap,Dew Lobber,Thorn Spitter,Stump Walker,Vine Strider,Spore Mote,Snapjaw,Old Spitter,Pollen Kite,Acorn Mortar,Root Elder,Lantern Bloom,Nettle Dart,Oak Colossus,Blight Bulb,Gale Blossom,Maple Samara,Drifting Grove,Ironbark,Bramble Swarm,Redwood Giant,Sun Lotus,Briar Lance,Orchid Queen,World Seed,Bark Bastion,Vine Lasher,Treefather,Venom Bloom,Mountain Oak,Moss Moth,Grove Tyrant,Canopy Eater,Elder Redwood,World Tree',
+ arms:{melee:'melee',flame:'spore',acid:'spore',tracer:'spine',laser:'spine',missile:'spore',shell:'acid',plasma:'spore',lightning:'lightning',rail:'spine'},
+ g:['M0-2Q-9-3-10-11Q-1-11 0-3Q1-11 10-11Q9-3 0-2ZM-2 0H2L3 7L8 11L0 8L-8 11L-3 7Z','M0-11L3-5L9-8L7-1L11 4L4 4L6 11L0 7L-6 11L-4 4L-11 4L-7-1L-9-8L-3-5Z','M0-11Q11-9 10 0Q5-3 2-1L3 7L7 11L0 9L-7 11L-3 7L-2-1Q-5-3-10 0Q-11-9 0-11Z','M0-6Q6-12 7-4Q12 0 7 4L9 11L3 7L0 10L-3 7L-9 11L-7 4Q-12 0-7-4Q-6-12 0-6Z','M-2-11L0-7L2-11L4-3L11-6L6 2L9 8L3 6L2 11H-2L-3 6L-9 8L-6 2L-11-6L-4-3Z','M-4-6Q0-13 4-6Q11-7 10 0Q8 5 3 3L4 7L8 11L1 9L0 11L-1 9L-8 11L-4 7L-3 3Q-8 5-10 0Q-11-7-4-6Z','M0-11Q8-6 4 1L11 5Q5 7 2 4L3 11L0 8L-3 11L-2 4Q-5 7-11 5L-4 1Q-8-6 0-11Z','M-9-11L-3-5L0-10L3-5L9-11L7-2L11 2L6 4L9 11L3 7L0 11L-3 7L-9 11L-6 4L-11 2L-7-2Z'],
+ a:['M0-3Q-2-11 6-11Q7-4 0-3ZM0-3Q-11-6-11 2Q-4 6 0-3ZM0-3Q11-6 11 2Q4 6 0-3ZM-1 0H1L2 10H-2Z','M0-11L2-3L10-8L6 0L11 3L3 3L4 11L0 6L-4 11L-3 3L-11 3L-6 0L-10-8L-2-3Z','M0-11Q11-11 11-1L6-3L4 3L2-1L0 11L-2-1L-4 3L-6-3L-11-1Q-11-11 0-11Z','M-1-11Q8-9 5-1Q11 2 10 10Q4 9 1 4L0 11L-1 4Q-4 9-10 10Q-11 2-5-1Q-8-9-1-11Z','M0-2L-11-9Q-12 2-2 3ZM0-2L11-9Q12 2 2 3ZM-2-4A2.5 2.5 0 1 0 2-4A2.5 2.5 0 1 0-2-4ZM-1 2H1L3 11H-3Z','M0-11L3-6L9-9L8-3L11 2L6 3L8 9L2 7L0 11L-2 7L-8 9L-6 3L-11 2L-8-3L-9-9L-3-6ZM0-3A3 3 0 1 0 .1-3Z']},
+{f:5, // ethereal
+ names:'Flicker,Shade,Wraithfire,Echo Caster,Soul Needle,Phantom Walker,Veil Strider,Wisplet,Reaper,Banshee,Drift Lantern,Doom Bell,Mourning Strider,Ghost Light,Pale Lance,Revenant,Hollow Orb,Wailing Storm,Night Raven,Phantom Barge,Gravewarden,Lost Choir,Dread Giant,Dying Star,Void Needle,Veil Mother,Ghost Ark,Barrow Lord,Soul Reaver,Lich King,Rift Lance,Barrow Titan,Gloom Moth,Night Sovereign,World Haunt,Elder Revenant,The Nameless',
+ arms:{melee:'melee',flame:'plasma',acid:'plasma',tracer:'shard',laser:'prism',missile:'spore',shell:'plasma',plasma:'plasma',lightning:'lightning',rail:'prism'},
+ g:['M0-11Q8-8 7 1Q7 8 10 11Q3 8 2 11Q0 7-2 11Q-3 8-10 11Q-7 8-7 1Q-8-8 0-11ZM-3-4L-1-2L-3 0ZM3-4L3 0L1-2Z','M0-11Q6-10 6-3L11-6Q11 4 4 3Q6 8 1 11Q2 5-4 3Q-11 4-11-6L-6-3Q-6-10 0-11Z','M0-11Q3-5 7-7Q6-2 10 1Q6 10 0 11Q-6 10-10 1Q-6-2-7-7Q-3-5 0-11ZM0-1A3 3 0 1 0 .1-1Z','M-3-9A5 5 0 1 1 3-9L4-2L11 3L5 4L7 11L0 6L-7 11L-5 4L-11 3L-4-2Z','M0-11L2-2Q10-3 11-10Q12 3 3 4Q5 9 0 11Q-5 9-3 4Q-12 3-11-10Q-10-3-2-2Z','M-7-11L0-6L7-11L6-2Q11 2 7 7L9 11L3 8L0 11L-3 8L-9 11L-7 7Q-11 2-6-2ZM-3 0L-1 2L-3 3ZM3 0L3 3L1 2Z','M0-11Q11-9 9 3L5 0L6 11L2 6L0 11L-2 6L-6 11L-5 0L-9 3Q-11-9 0-11Z','M0-11L4-6L11-7L7 0L11 8L4 5L0 11L-4 5L-11 8L-7 0L-11-7L-4-6ZM-3-2A1.5 1.5 0 1 0-2.9-2ZM3-2A1.5 1.5 0 1 0 3.1-2Z'],
+ a:['M0-8A6 6 0 1 1-.1-8ZM0 4Q5 5 2 11Q1 7-3 8Q-1 6 0 4Z','M0-9Q4-6 11-9Q8-2 10 5L5 2L3 9L0 4L-3 9L-5 2L-10 5Q-8-2-11-9Q-4-6 0-9Z','M0-11A10 10 0 0 1 10-1L6 10L4 3L1 11L-2 3L-6 10L-10-1A10 10 0 0 1 0-11ZM0-6A3 3 0 1 0 .1-6Z','M0-11L3-3Q11-2 9 10Q6 2 2 4L0 11L-2 4Q-6 2-9 10Q-11-2-3-3Z','M-2-11Q-12-6-8 4Q-5 0-2 1L0 11L2 1Q5 0 8 4Q12-6 2-11Q4-5 0-4Q-4-5-2-11Z','M0-11L5-3L11-4L7 3L9 11L2 6L0 11L-2 6L-9 11L-7 3L-11-4L-5-3ZM0-5A2 2 0 1 0 .1-5Z']},
+{f:6, // high tech crocodiles
+ names:'Hatchling,Jawblade,Bog Burner,Venom Lobber,Scute Gunner,Marsh Walker,Fang Strider,Skimmer,Gator Brute,Elder Lobber,Delta Flyer,Tail Mortar,Elder Fang,Swamp Lamp,Spear Snout,Caiman Titan,Bile Core,Monsoon Caller,Sun Basker,River Barge,Shellback,Clutch Squad,Maw Titan,Nile Sunburst,Fang Lance,Great Dam,Delta Ark,Ridge Tank,Tooth Herald,Warchief,Abyss Snout,Delta Titan,Marsh Wyvern,Apex Warlord,World Jaw,Ancient Caiman,Sobek Prime',
+ arms:{melee:'melee',flame:'flame',acid:'acid',tracer:'tracer',laser:'laser',missile:'missile',shell:'shell',plasma:'acid',lightning:'lightning',rail:'rail'},
+ g:['M-2-11H2L3-3L6 0L4 5L7 11L0 8L-7 11L-4 5L-6 0L-3-3Z','M-5-11L-1-4H1L5-11L7-2L11 1L7 4L8 10L3 7L0 11L-3 7L-8 10L-7 4L-11 1L-7-2Z','M-3-11H3L4-6L8-5L5-2L9 0L5 2L9 5L4 6L2 11H-2L-4 6L-9 5L-5 2L-9 0L-5-2L-8-5L-4-6Z','M-2-11H2L4 0H10V9H6V5L2 7L0 11L-2 7L-6 5V9H-10V0H-4Z','M-1.5-11H1.5L2-4L5-6L6 1L11 5L5 6L3 11L0 7L-3 11L-5 6L-11 5L-6 1L-5-6L-2-4Z','M-4-11L-1-7H1L4-11L5-3H11L9 3L11 9L5 7L3 11H-3L-5 7L-11 9L-9 3L-11-3H-5ZM-2 0L0-3L2 0L0 3Z','M0-11L3-7L3-2L9 2L9 8L4 5L2 11H-2L-4 5L-9 8L-9 2L-3-2L-3-7Z','M-6-11L-2-8H2L6-11L8-4L11-1L9 2L11 6L7 6L5 11L0 9L-5 11L-7 6L-11 6L-9 2L-11-1L-8-4Z'],
+ a:['M-1-11H1L2-3L11 1V4L2 2L3 7L6 10H-6L-3 7L-2 2L-11 4V1L-2-3Z','M-2-11H2L4-4L11-2L8 7L5 2L3 11L0 7L-3 11L-5 2L-8 7L-11-2L-4-4Z','M-3-9H3L6-4L11-6V5L6 3L4 9L0 11L-4 9L-6 3L-11 5V-6L-6-4Z','M0-11L3-6L3-1L11 6L10 9L3 5L2 11H-2L-3 5L-10 9L-11 6L-3-1L-3-6Z','M-2-11H2L3-2L7-8H10L9 4L3 5L5 11L0 8L-5 11L-3 5L-9 4L-10-8H-7L-3-2Z','M-4-11H4L5-5L11-8L8 0L11 9L5 5L3 11H-3L-5 5L-11 9L-8 0L-11-8L-5-5ZM-2-4H2L0 1Z']},
+{f:7, // machine collective
+ names:'Drone,Cutter,Arc Welder,Probe,Rivet Unit,Frame Walker,Stilt Unit,Mini Cube,Breacher,Relay Probe,Saw Disc,Mortar Node,Relay Stilt,Beacon Cube,Boring Lance,Block Colossus,Core Node,Field Coil,Harvest Frame,Carrier Cube,Custodian,Unit Lattice,Construct Giant,Fusion Cell,Lattice Lance,Nexus Queen,Monolith Cube,Firewall,Assimilator,Overseer,Null Lance,Forge Titan,Scan Moth,Director,Planet Grinder,Prime Construct,The Convergence',
+ arms:{melee:'melee',flame:'lightning',acid:'laser',tracer:'tracer',laser:'laser',missile:'missile',shell:'plasma',plasma:'plasma',lightning:'lightning',rail:'rail'},
+ g:['M-6-8H6V6H3V11H1V6H-1V11H-3V6H-6ZM-2-4H2V0H-2Z','M-9-11H-6V-4H6V-11H9V-1L7 1V8H3V11H-3V8H-7V1L-9-1Z','M-8-8H-3V-11H3V-8H8V-3H11V3H8V8H3V11H-3V8H-8V3H-11V-3H-8ZM-3-3V3H3V-3Z','M-4-11H4V-2H11V2H7V11H4V5H-4V11H-7V2H-11V-2H-4Z','M-2-11H2V-6H9V1H6V-2H3V4L9 11H5L0 6L-5 11H-9L-3 4V-2H-6V1H-9V-6H-2Z','M-10-10H-4V-6H4V-10H10V-4H6V4H10V10H4V6H-4V10H-10V4H-6V-4H-10ZM-2-2V2H2V-2Z','M0-11L9-6V6L0 11L-9 6V-6ZM0-5L-4-2V3L0 5L4 3V-2Z','M-11-11H-5V-7H5V-11H11V11H5V5H2V9H-2V5H-5V11H-11ZM-5-2H-1V1H-5ZM1-2H5V1H1Z'],
+ a:['M-7-7H7V7H-7ZM-3-3V3H3V-3ZM-11-1H-8V1H-11ZM8-1H11V1H8Z','M-3-11H3V-4L11-4V3H5V11H2V4H-2V11H-5V3H-11V-4L-3-4Z','M0-11A11 11 0 1 0 .1-11ZM-6-2H-2V-6H2V-2H6V2H2V6H-2V2H-6Z','M-2-11H2L3-3H11V1L3 3L5 11H1L0 6L-1 11H-5L-3 3L-11 1V-3H-3Z','M-11-10H-7L-3-3H3L7-10H11V4H7L3 2L2 10H-2L-3 2L-7 4H-11Z','M-9-9H-2V-11H2V-9H9V-2H11V2H9V9H2V11H-2V9H-9V2H-11V-2H-9ZM-4-4V4H4V-4Z']}];
+for(const{f,names,arms,g:ground,a:air}of MORE){
+ const n=names.split(','),shape_=planned(ground,air);shapes[f]=[];
+ for(let i=0;i<37;i++)shapes[f][i]=shape_(i,T[i][7]);
+ ARMSET[f]=arms;
+ SKIN[f]=T.map((k,i)=>i<37?n[i]:SKIN[0][i].split(' ')[0]+' '+n[27+(i-37)%10]);
+ T.forEach((k,i)=>{const s=SKIN[f][i],base=i<37?i:27+(i-37)%10;ICON[s]=shapes[f][base];WPN[s]=arms[WPN[SKIN[0][i]]]});
+}
+// markings painted over a hull (hull space, -12 to 12)
+function markings(q,path,f,col,spot){
+ const inside=draw=>{q.save();q.clip(path,'evenodd');draw();q.restore()};
+ const seg=(a,b,c,d)=>{q.beginPath();q.moveTo(a,b);q.lineTo(c,d);q.stroke()};
+ if(f===3){inside(()=>{q.strokeStyle='#ffe9a8';q.lineWidth=.9;for(const x of[-1,1]){q.beginPath();q.moveTo(0,8);q.quadraticCurveTo(x*9,2,x*3,-9);q.stroke()}});spot(0,-2,1.3,2.4,'#fff6d0')}
+ else if(f===4){inside(()=>{q.strokeStyle=mix(col,0,.5);q.lineWidth=.8;seg(0,-11,0,11);for(let y=-6;y<8;y+=4){seg(0,y,-7,y-4);seg(0,y,7,y-4)}});spot(0,1,1.7,1.7,'#ffe36e')}
+ else if(f===5){q.lineWidth=1.8;q.strokeStyle='#d8f4ffcc';q.stroke(path);spot(0,-2,3,3,'#ffffff55');spot(0,-2,1.3,1.3,'#ffffff')}
+ else if(f===6){inside(()=>{q.fillStyle=mix(col,0,.45);for(let y=-8;y<10;y+=3.4)for(const x of[-3,0,3]){q.beginPath();q.moveTo(x,y);q.lineTo(x+1.3,y+2.2);q.lineTo(x-1.3,y+2.2);q.fill()}});
+  for(const x of[-2,2]){spot(x,-4.5,1.2,1.5,'#ffd21a');spot(x,-4.5,.35,1.3,'#101010')}}
+ else{inside(()=>{q.strokeStyle=mix(col,0,.6);q.lineWidth=.7;for(let v=-9;v<=9;v+=3.6){seg(-12,v,12,v);seg(v,-12,v,12)}});q.fillStyle='#39ff88';q.fillRect(-1.6,-3.6,3.2,2.4)}
+}
+BADGE.push('M0-11Q10-4 6 4L0 11L-6 4Q-10-4 0-11Z', // leaf blade
+ 'M0-2Q-11-2-11-11Q-1-11 0-3Q1-11 11-11Q11-2 0-2ZM-1.5 0H1.5V11H-1.5Z', // sprout
+ 'M0-11Q9-8 8 11L4 7L0 11L-4 7L-8 11Q-9-8 0-11Z', // ghost
+ 'M-11-6L-4-2L0-9L4-2L11-6L8 9H-8Z', // jaws
+ 'M-9-9H9V9H-9ZM-3-3V3H3V-3Z'); // cube
+// ---- their spawner ships ----
+const poly=(pts,fill)=>{g.beginPath();pts.forEach(([a,b],i)=>g[i?'lineTo':'moveTo'](a,b));g.closePath();g.fillStyle=fill;g.fill()};
+const edge=(on,col)=>{g.strokeStyle=on?'#fff':col;g.lineWidth=on?4:2;g.stroke()};
+const shipAt=(s,p,lift,speed,amp)=>{const t=performance.now()/1000,n=p.ships.indexOf(s);deckUnder(s,COL[p.i]);return{col:COL[p.i],t,n,x:s.x,y:s.y-lift+Math.sin(t*speed+n*2.3)*amp}};
+function sylvanCarrier(s,p,on){ // a swan-like sail ship
+ const{col,t,x,y}=shipAt(s,p,22,1.6,5);
+ for(const d of[-1,1]){g.beginPath();g.moveTo(x+d*8,y-4);g.quadraticCurveTo(x+d*70,y-52+Math.sin(t*2)*5,x+d*62,y+14);g.quadraticCurveTo(x+d*38,y-4,x+d*8,y+10);g.fillStyle=mix(col,255,.45);g.fill();g.strokeStyle='#ffe9a8';g.lineWidth=2;g.stroke()}
+ g.beginPath();g.moveTo(x,y-46);g.quadraticCurveTo(x+24,y-4,x,y+24);g.quadraticCurveTo(x-24,y-4,x,y-46);g.fillStyle=col;g.fill();edge(on,'#ffe9a8');
+ glow('#fff6d0',x,y-8,18+Math.sin(t*4)*3,.95);tag_(s,p,y-60);
+}
+function verdantCarrier(s,p,on){ // a seed pod under spinning leaves
+ const{col,t,n,x,y}=shipAt(s,p,18,1.3,5),spin=t*(n?-1.6:1.6);
+ for(let i=0;i<5;i++){const a=spin+i*1.2566,px=x+Math.cos(a)*54,py=y-22+Math.sin(a)*20;g.beginPath();g.moveTo(x,y-22);g.quadraticCurveTo((x+px)/2-8,py-14,px,py);g.quadraticCurveTo((x+px)/2+8,py+14,x,y-22);g.fillStyle=i%2?'#4f9a3a':mix(col,255,.25);g.fill()}
+ const gr=g.createRadialGradient(x-10,y-12,3,x,y,40);gr.addColorStop(0,mix(col,255,.5));gr.addColorStop(1,mix(col,0,.6));g.fillStyle=gr;oval_(x,y,27,34);g.fill();edge(on,'#9a7a4a');
+ for(let i=-1;i<2;i++){g.strokeStyle='#6b4a2a';g.lineWidth=3;g.beginPath();g.moveTo(x+i*11,y+28);g.quadraticCurveTo(x+i*22+Math.sin(t*2+i)*8,y+44,x+i*18,y+58);g.stroke()}
+ glow('#ffe36e',x,y,14+Math.sin(t*3)*4,.85);tag_(s,p,y-52);
+}
+function aetherCarrier(s,p,on){ // a ghost lantern trailing light
+ const{col,t,x,y}=shipAt(s,p,26,1.1,8);
+ for(let i=4;i>0;i--)glow(col,x+Math.sin(t*2-i*.7)*i*5,y+i*13,30-i*4,.5-i*.08);
+ g.globalAlpha=.75;g.beginPath();g.moveTo(x-32,y+18);g.quadraticCurveTo(x-36,y-46,x,y-46);g.quadraticCurveTo(x+36,y-46,x+32,y+18);for(let i=3;i>=-3;i--)g.lineTo(x+i*10.5,y+(i&1?6:22+Math.sin(t*5+i)*3));g.closePath();g.fillStyle=mix(col,255,.3);g.fill();g.globalAlpha=1;edge(on,'#d8f4ff');
+ for(const d of[-1,1]){g.fillStyle='#08111f';oval_(x+d*11,y-14,5,8);g.fill()}
+ glow('#ffffff',x,y+2,15+Math.sin(t*3)*5,.9);
+ for(let i=0;i<3;i++){const a=t*1.4+i*2.1;glow('#d8f4ff',x+Math.cos(a)*50,y-10+Math.sin(a)*22,7,.9)}
+ tag_(s,p,y-60);
+}
+function saurianCarrier(s,p,on){ // an armoured barge with a crocodile head
+ const{col,t,x,y}=shipAt(s,p,14,2,3),dark=mix(col,0,.55),jaw=Math.max(0,Math.sin(t*2.6))*7;
+ for(const d of[-1,1]){poly([[x+d*26,y],[x+d*62,y+8],[x+d*58,y+22],[x+d*26,y+18]],'#39424f');glow('#7fdcff',x+d*52,y+24,11,.9)}
+ poly([[x-34,y+18],[x-40,y-8],[x-16,y-24],[x+16,y-24],[x+40,y-8],[x+34,y+18]],dark);edge(on,col);
+ poly([[x-15,y-18],[x-11,y-56-jaw],[x+11,y-56-jaw],[x+15,y-18]],col);poly([[x-11,y-20],[x-8,y-42+jaw],[x+8,y-42+jaw],[x+11,y-20]],mix(col,0,.3));
+ for(let i=-1;i<2;i++)poly([[x+i*6-3,y-52-jaw],[x+i*6,y-42-jaw],[x+i*6+3,y-52-jaw]],'#fff');
+ for(const d of[-1,1]){glow('#ffd21a',x+d*13,y-24,7,1);poly([[x+d*8,y-6],[x+d*14,y+6],[x+d*4,y+6]],'#8d99b3')}
+ tag_(s,p,y-72);
+}
+function synthCarrier(s,p,on){ // a slowly turning cube
+ const{col,t,n,x,y}=shipAt(s,p,30,.9,4),a=t*(n?-.5:.5),r=36;
+ const c=[0,1,2,3].map(i=>[x+Math.cos(a+i*1.5708)*r,y+Math.sin(a+i*1.5708)*r*.5]),down=34;
+ for(let i=0;i<4;i++){const u=c[i],v=c[(i+1)%4];if((u[1]+v[1])/2<y)continue;poly([u,v,[v[0],v[1]+down],[u[0],u[1]+down]],mix(col,0,u[0]<v[0]?.5:.68));edge(on,'#39ff8899');
+  for(let k=1;k<3;k++){g.beginPath();g.moveTo(u[0],u[1]+down*k/3);g.lineTo(v[0],v[1]+down*k/3);g.strokeStyle='#39ff8866';g.lineWidth=1.5;g.stroke()}}
+ poly(c,mix(col,0,.25));edge(on,'#39ff88');glow('#39ff88',x,y,14+Math.sin(t*5)*4,.9);tag_(s,p,y-40);
+}
+// ---- their bunkers ----
+const baseRing=p=>{g.strokeStyle=COL[p.i]+'44';g.lineWidth=2;g.setLineDash([6,12]);g.beginPath();g.arc(p.x,p.y,200,0,7);g.stroke();g.setLineDash([]);return{col:COL[p.i],x:p.x,y:p.y,t:performance.now()/1000}};
+function sylvanBase(p){ // white arches around a floating star
+ const{col,x,y,t}=baseRing(p);glow(col,x,y+18,105,.35);
+ for(let d=12;d>=0;d-=3){g.fillStyle=d?'#5a5346':'#e8e2d0';oval_(x,y+d,66,40);g.fill()}g.strokeStyle='#ffe9a8';g.lineWidth=3;oval_(x,y,66,40);g.stroke();
+ for(const[dx,h]of[[-46,50],[46,50],[-26,74],[26,74]]){g.beginPath();g.moveTo(x+dx,y+8);g.quadraticCurveTo(x+dx*1.35,y-h,x+dx*.15,y-h-18);g.quadraticCurveTo(x+dx*.8,y-h+6,x+dx*.55,y+8);g.fillStyle=mix(col,255,.5);g.fill();g.strokeStyle='#ffe9a8';g.lineWidth=2;g.stroke()}
+ const h=y-62+Math.sin(t*2)*6;glow('#fff6d0',x,h,26+Math.sin(t*4)*4,.95);g.strokeStyle=col;g.lineWidth=3;oval_(x,h,20,8);g.stroke();
+}
+function verdantBase(p){ // a great tree
+ const{col,x,y,t}=baseRing(p);glow(col,x,y+20,105,.3);g.lineCap='round';
+ for(let i=0;i<8;i++){const a=i*.785+.3;g.strokeStyle='#5a3d24';g.lineWidth=10;g.beginPath();g.moveTo(x,y+4);g.quadraticCurveTo(x+Math.cos(a)*40,y+14+Math.sin(a)*22,x+Math.cos(a+.3)*76,y+10+Math.sin(a+.3)*48);g.stroke()}g.lineCap='butt';
+ poly([[x-24,y+14],[x-13,y-52],[x+13,y-52],[x+24,y+14]],'#6b4a2a');
+ for(const[dx,dy,r]of[[-40,-52,30],[40,-52,30],[-20,-82,32],[20,-82,32],[0,-60,36],[0,-104,26]]){const s_=Math.sin(t*1.4+dx)*2,gr=g.createRadialGradient(x+dx-8,y+dy-10,3,x+dx,y+dy,r);gr.addColorStop(0,mix(col,255,.45));gr.addColorStop(1,mix(col,0,.55));g.fillStyle=gr;oval_(x+dx+s_,y+dy,r,r*.8);g.fill()}
+ for(let i=0;i<6;i++){const a=i*1.05+t*.3;glow('#ffe36e',x+Math.cos(a)*44,y-70+Math.sin(a*1.7)*26,7,.9)}
+}
+function aetherBase(p){ // broken rings turning around a portal
+ const{col,x,y,t}=baseRing(p);glow(col,x,y-10,120,.4);
+ g.fillStyle='#0a1024';oval_(x,y+6,62,38);g.fill();g.strokeStyle='#d8f4ff';g.lineWidth=2;oval_(x,y+6,62,38);g.stroke();
+ for(let i=0;i<3;i++){const yy=y-24-i*26+Math.sin(t*1.5+i*2)*5,r=48-i*10;g.strokeStyle=mix(col,255,.25*i);g.lineWidth=6-i;for(let k=0;k<3;k++){const a=t*(i%2?-.9:.9)+k*2.094;g.beginPath();g.ellipse(x,yy,r,r*.38,0,a,a+1.5);g.stroke()}}
+ glow('#ffffff',x,y-52,24+Math.sin(t*3)*7,.9);
+ for(let i=0;i<4;i++){const u=(t*.3+i/4)%1;glow(col,x+Math.sin(i*2+t)*30*(1-u),y-u*110,10*(1-u)+3,1-u)}
+}
+function saurianBase(p){ // a stepped metal ziggurat with jaws
+ const{col,x,y,t}=baseRing(p),jaw=Math.max(0,Math.sin(t*1.8))*8;glow(col,x,y+22,100,.3);
+ [[72,16],[56,-6],[40,-28]].forEach(([w,top],i)=>{poly([[x-w,y+top],[x-w+12,y+top-22],[x+w-12,y+top-22],[x+w,y+top]],['#2f4038','#3d5347','#4d6858'][i]);g.strokeStyle=col;g.lineWidth=2.5;g.stroke()});
+ poly([[x-30,y-48],[x-18,y-66-jaw],[x+18,y-66-jaw],[x+30,y-48]],col);poly([[x-28,y-48],[x-18,y-38],[x+18,y-38],[x+28,y-48]],mix(col,0,.45));
+ for(let i=-2;i<3;i++){poly([[x+i*9-4,y-49-jaw*.5],[x+i*9,y-40-jaw*.5],[x+i*9+4,y-49-jaw*.5]],'#fff')}
+ for(const d of[-1,1]){glow('#ffd21a',x+d*14,y-62-jaw,9,1);poly([[x+d*58,y+2],[x+d*50,y-46],[x+d*42,y+2]],'#8d99b3');glow('#7fdcff',x+d*50,y-48,8+Math.sin(t*5)*2,.9)}
+}
+function synthBase(p){ // a lattice of stacked cubes
+ const{col,x,y,t}=baseRing(p);glow(col,x,y+20,105,.3);
+ const cube=(cx,cy,r,h)=>{poly([[cx-r,cy],[cx,cy+r*.5],[cx,cy+r*.5+h],[cx-r,cy+h]],mix(col,0,.5));poly([[cx+r,cy],[cx,cy+r*.5],[cx,cy+r*.5+h],[cx+r,cy+h]],mix(col,0,.7));poly([[cx,cy-r*.5],[cx+r,cy],[cx,cy+r*.5],[cx-r,cy]],mix(col,0,.2));g.strokeStyle='#39ff8899';g.lineWidth=1.5;g.stroke()};
+ cube(x-42,y-14,24,22);cube(x+42,y-14,24,22);cube(x,y-44,34,52);cube(x-36,y+16,20,14);cube(x+36,y+16,20,14);
+ for(let i=0;i<3;i++){const u=(t*.6+i/3)%1;g.strokeStyle='#39ff88';g.globalAlpha=1-u;g.lineWidth=2;g.strokeRect(x-14-u*40,y-96-u*12,28+u*80,16+u*24)}g.globalAlpha=1;
+ glow('#39ff88',x,y-52,16+Math.sin(t*4)*5,.95);
+}
+const CARRIERS=[saucer,broodCarrier,radiantCarrier,sylvanCarrier,verdantCarrier,aetherCarrier,saurianCarrier,synthCarrier],
+ BASES=[station,hiveBase,prismBase,sylvanBase,verdantBase,aetherBase,saurianBase,synthBase];
 const short=n=>n<1e4?n.toLocaleString():n<1e6?+(n/1e3).toFixed(1)+'k':+(n/1e6).toFixed(2)+'M';
 function hud(){
  $('out').hidden=!(P[ME].dead&&!watch&&!over&&$('menu').hidden);
@@ -1483,6 +1627,32 @@ const SONGS=[
   if(s%2===0)note(hz(r+[36,40,43,47,48,47,43,40][s/2]),t,e*4,.045,'sine',7000);
   if(s%8===4)note(hz(r+(s===4?55:52)),t,e*7,.022,'sine',9000);
   if(bar%2&&s===0)for(let i=0;i<5;i++)note(hz(r+[48,52,55,59,60][i]),t+i*e*.25,e*9,.018,'triangle',8000)}},
+ {bpm:84,roots:[7,7,3,3,5,5,10,2],play(s,bar,r,t,e){ // Sylvan: a flowing flute over a plucked harp
+  if(s===0)for(const i of[12,19,24])note(hz(r+i),t,e*18,.03,'sine',1600);
+  note(hz(r+[24,31,36,38,39,38,36,31][s%8]),t,e*2.2,.04,'triangle',2400);
+  const m={0:43,3:46,6:48,10:46,12:41}[s];if(m&&bar%4<3)note(hz(r+m),t,e*4.5,.06,'sine',6000);
+  if(s===0||s===10)drum(t,.08,1200,.2)}},
+ {bpm:104,roots:[2,2,2,7,0,0,5,9],play(s,bar,r,t,e){ // Verdant: wooden mallets, hand drums, bird calls
+  const m=[24,,31,28,,33,31,,36,,31,28,,26,28,];if(m[s]!==undefined){note(hz(r+m[s]),t,e*1.3,.1,'sine',3000);note(hz(r+m[s]+12),t,e*.6,.03,'sine',4000)}
+  if(s%8===0){note(hz(r),t,e*6,.13,'triangle',300);drum(t,.6,300,.14)}
+  if(s%4===2||s===7)drum(t,.25,900,.08);if(s%2)drum(t,.04,8000,.03);
+  if(bar%3===1&&(s===9||s===11))note(hz(r+55+(s===11?3:0)),t,e*1.2,.03,'sine',9000)}},
+ {bpm:52,roots:[0,0,-3,-3,1,1,-5,-2],play(s,bar,r,t,e){ // Aether: slow ghostly choir and distant chimes
+  if(s===0){for(const i of[12,13,19])note(hz(r+i),t,e*20,.035,'sawtooth',700);note(hz(r),t,e*19,.09,'sine',250)}
+  if(s===8)for(const i of[24,31])note(hz(r+i),t,e*14,.028,'sine',2000);
+  if((s*5+bar*7)%11===0)note(hz(r+[48,55,51,60][(s+bar)%4]),t,e*7,.03,'sine',9000);
+  if(bar%4===3&&s===4)note(hz(r+37),t,e*12,.035,'triangle',1200)}},
+ {bpm:96,roots:[0,0,0,1,0,0,-2,1],play(s,bar,r,t,e){ // Saurian: war drums and a growling synth bass
+  if(s===0||s===6||s===10)drum(t,1,130,.3);if(s===4||s===12)drum(t,.5,700,.18);
+  if(s%2===0||(bar%2&&s>12))drum(t,.08,2600,.05);
+  if([0,3,6,8,11].includes(s))note(hz(r+(s===11?13:12)),t,e*1.8,.12,'sawtooth',500);
+  if(bar%2&&s===0){note(hz(r+24),t,e*10,.06,'square',900);note(hz(r+31),t,e*10,.04,'square',900)}
+  if(bar%4===2&&s===10)note(hz(r+30),t,e*5,.055,'sawtooth',1500)}},
+ {bpm:126,roots:[0,0,0,0,3,3,-2,-1],play(s,bar,r,t,e){ // Synthesis: cold sequencer pulse and clanks
+  note(hz(r+12+[0,0,7,0,3,0,7,8][s%8]),t,e*.85,.07,'square',s%4?700:1300);
+  if(s%4===0)drum(t,.8,180,.12);if(s===4||s===12)drum(t,.3,5200,.07);if(s%4===3)drum(t,.08,9000,.02);
+  if(s===0&&bar%2===0){note(hz(r+36),t,e*14,.025,'sawtooth',1800);note(hz(r+37),t,e*14,.02,'sawtooth',1800)}
+  if(bar%4===3&&s%2===0)note(hz(r+48-s),t,e,.035,'square',3000)}},
  {bpm:66,roots:[0,0,5,5,-4,-4,-2,3],play(s,bar,r,t,e){ // lobby: a slow, calm "waiting in orbit" theme
   if(s===0){for(const i of[12,15,19,22])note(hz(r+i),t,e*18,.045,'triangle',900);note(hz(r),t,e*17,.15,'sine',300)}
   if(s===8)note(hz(r+7),t,e*8,.08,'sine',300);
@@ -1492,7 +1662,7 @@ const SONGS=[
   if(s===8)drum(t,.05,6000,.25)}}];
 let song=-1;
 function schedule(until=ac.currentTime+.3){
- const pick=$('faction').value,f=$('menu').hidden?P[watch?0:ME]?.f||0:pick==='r'?3:+pick;if(f!==song){song=f;beat=0}
+ const pick=$('faction').value,f=$('menu').hidden?P[watch?0:ME]?.f||0:pick==='r'?SONGS.length-1:+pick;if(f!==song){song=f;beat=0}
  const k=SONGS[f],e=60/k.bpm/4;
  while(next<until){
   const s=beat%16,bar=(beat/16|0)%8;k.play(s,bar,k.roots[bar],next,e);
@@ -1554,7 +1724,7 @@ function minimap(){ // bottom right
  for(const u of U){g.fillStyle=COL[u.p.i];g.fillRect(o+u.x*f-2,o+u.y*f-2,4,4)}
  for(const c of CP){g.fillStyle=c.o<0?'#ffd84a':COL[c.o];g.font='20px sans-serif';g.textAlign='center';g.fillText('◆',o+B[c.i][0]*f,o+B[c.i][1]*f-12)}
  for(const u of U)if(u.p===N){g.fillStyle=COL[colOf(u)];g.beginPath();g.arc(u.x*f,u.y*f,u.k.boss?15:4,0,7);g.fill();if(u.k.boss){g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}}
- for(const p of P){if(p.dead)continue;g.fillStyle=COL[p.i];g.fillRect(o+p.x*f-7,o+p.y*f-7,14,14);for(const s of p.ships){const X=o+s.x*f,Y=o+s.y*f;g.beginPath();g.moveTo(X,Y-8);g.lineTo(X+8,Y);g.lineTo(X,Y+8);g.lineTo(X-8,Y);g.closePath();g.fillStyle=COL[p.i];g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
+ for(const p of P){if(p.dead)continue;g.fillStyle=COL[p.i];g.fillRect(o+p.x*f-7,o+p.y*f-7,14,14);if(trimOf(COL[p.i])){g.fillStyle=trimOf(COL[p.i]);g.fillRect(o+p.x*f-7,o+p.y*f-2,14,4);g.fillStyle=COL[p.i]}for(const s of p.ships){const X=o+s.x*f,Y=o+s.y*f;g.beginPath();g.moveTo(X,Y-8);g.lineTo(X+8,Y);g.lineTo(X,Y+8);g.lineTo(X-8,Y);g.closePath();g.fillStyle=COL[p.i];g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
  mapBooms(g,f);
  g.fillStyle='#ff9a3c';for(const q of zaps)if(q.p===NEUT&&q.t<1.6){g.beginPath();g.arc(q.x*f,q.y*f,4,0,7);g.fill()}
  g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(o+(vx-cv.width/2/view())*f,o+(vy-cv.height/2/view())*f,cv.width/view()*f,cv.height/view()*f);
@@ -1589,7 +1759,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<16;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.25';
+const VERSION='1.26';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
@@ -1728,9 +1898,9 @@ function startGame(){
  HUM=watch?0:1+friends;ME=0;seats={};if(!watch)slots.forEach((s,i)=>seats[s]=i+1);
  AI=new Set();for(let i=watch?0:HUM;i<NP;i++)AI.add(i);
  paint(order(),roster(watch?[]:[myName(),...slots.map(s=>names[s]||'Player')]));
- const any=()=>Math.random()*3|0,real=v=>v==='0'||v==='1'||v==='2'?+v:any(),turn=any();
+ const any=()=>Math.random()*FACTIONS.length|0,real=v=>/^[0-7]$/.test(v)?+v:any(),turn=any();
  const humans=watch?[]:[$('faction').value,...slots.map(s=>facs[s])];
- FACS=Array.from({length:NP},(_,i)=>i<humans.length?real(String(humans[i])):(turn+i)%3);
+ FACS=Array.from({length:NP},(_,i)=>i<humans.length?real(String(humans[i])):(turn+i)%FACTIONS.length);
  EX={a:$('exAsteroid').checked,b:$('exBoss').checked,r:$('exRaiders').checked};
  $('menu').hidden=true;reset(Number($('len').value),null,$('win').value==='points');
  if(roomCode)post({t:'start',watch,seats,n:NP,scale,order:order(),names:NAME,home:HOME,points:!!goal,facs:FACS,v:VERSION});
@@ -1826,9 +1996,9 @@ function picture(w,h,cx,cy,draw){
 {const COLOR='#43d6c5',demo=i=>{const s={x:0,y:0};return[s,{i:9,x:0,y:0,ships:[s]}]};
  const had=[COL[9],NAME[9]];COL[9]=COLOR;NAME[9]='';
  const img=(src,alt,label)=>`<figure><img src="${src}" alt="${alt}">${label?`<figcaption>${label}</figcaption>`:''}</figure>`;
- const ships=[saucer,broodCarrier,radiantCarrier].map((f,i)=>img(picture(144,136,72,78,()=>f(...demo(),false)),`${FACTIONS[i]} spawner ship`,FACTIONS[i])).join('');
+ const ships=CARRIERS.map((f,i)=>img(picture(144,136,72,78,()=>f(...demo(),false)),`${FACTIONS[i]} spawner ship`,FACTIONS[i])).join('');
  const raiderPic=picture(100,100,50,50,()=>{g.scale(3.8,3.8);g.fillStyle='#565a68';g.strokeStyle='#ff3b30';g.lineWidth=.9;const path=new Path2D(ICON['Raider Hulk']);g.fill(path,'evenodd');g.stroke(path)});
- const homes=[station,hiveBase,prismBase].map((f,i)=>img(picture(180,215,90,130,()=>f(demo()[1])),`${FACTIONS[i]} bunker`,FACTIONS[i])).join('');
+ const homes=BASES.map((f,i)=>img(picture(180,215,90,130,()=>f(demo()[1])),`${FACTIONS[i]} bunker`,FACTIONS[i])).join('');
  [COL[9],NAME[9]]=had;
  const beacon=point=>picture(150,130,75,82,()=>{
   if(point){g.strokeStyle='#ffd84a';g.lineWidth=3;g.setLineDash([11,7]);g.beginPath();g.ellipse(0,-8,68,42,0,0,7);g.stroke();g.setLineDash([])}
