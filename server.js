@@ -1,6 +1,6 @@
 // powerCreeps lobby server. Uses only what ships with Node. Run: node server.js
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto');
-const VERSION='1.23'; // keep in step with index.html
+const VERSION='1.25'; // keep in step with index.html
 const PORT=Number(process.env.PORT)||3000;
 const rooms=new Map(),clients=new Map(); // code -> room, token -> client
 
@@ -26,7 +26,7 @@ function events(req,res,q){
     room=rooms.get((q.get('join')||'').toUpperCase());
     if(!room){push(c,{t:'error',msg:'No lobby has that code.'});return res.end();}
     for(slot=1;room.guests.has(slot);slot++);
-    if(slot>7){push(c,{t:'error',msg:'That lobby is full.'});return res.end();}
+    if(slot>15){push(c,{t:'error',msg:'That lobby is full.'});return res.end();}
     room.guests.set(slot,c);
     push(c,{t:'joined',token,slot});
     roster(room);

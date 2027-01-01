@@ -1,5 +1,5 @@
 powerCreeps MULTIPLAYER
-Up to 8 players. One person hosts; friends join in their web browser.
+Up to 16 players. One person hosts; friends join in their web browser.
 Only the host needs to install anything.
 
 
