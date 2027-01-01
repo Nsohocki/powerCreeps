@@ -133,6 +133,14 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <ul id="players" aria-label="Players in the lobby"></ul>
 <p><button id="menuMusic">Music on</button><button id="menuVol">Volume (Esc)</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
 <details id="notes" open><summary>What's new: the last 5 releases</summary>
+<h4>v1.41</h4><ul>
+<li>Big late-game battles should run smoother: unit calculations are much cheaper.</li>
+<li>High refresh screens no longer calculate the battle 120 times a second.</li>
+</ul>
+<h4>v1.40</h4><ul>
+<li>Overtime burndown now follows the leaderboard: the leader’s bunker burns slowest and last place burns fastest.</li>
+<li>The burn is much slower overall, leaving more of the finish to your army.</li>
+</ul>
 <h4>v1.39</h4><ul>
 <li>The evolution popup is now at the top middle of the map, with the upgrade notice just below it.</li>
 </ul>
@@ -143,15 +151,6 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <li>A voice for each faction says “Base under attack”, twice. Turn it off in the Esc menu.</li>
 <li>The upgrade panel is always in the same place, and glows and chimes when one is ready.</li>
 <li>The “What’s happening” list is shorter.</li>
-</ul>
-<h4>v1.36</h4><ul>
-<li>The evolution popup is back on the map, at the bottom middle, so the left column stays put.</li>
-<li>The upgrade buttons have their own spot below your army, so nothing shifts when they appear.</li>
-</ul>
-<h4>v1.35</h4><ul>
-<li>Messages and upgrades now sit in the left column, off the map.</li>
-<li>The left column shows your current unit, progress to the next one and your control points, in place of the stage list.</li>
-<li>Computer players now send squads to take control points and stay on them.</li>
 </ul>
 </details>
 </div>
@@ -185,7 +184,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <main>
 <h1>powerCreeps <small class="ver"></small></h1>
 <div id="wrap"><aside id="legend" aria-label="Your army and messages"><div id="army" hidden></div><div id="up" hidden><b id="upTitle">Upgrades</b><small id="upNote"></small><button id="u0"></button><button id="u1"></button><button id="u2"></button></div><h4>What’s happening</h4><div id="feed" role="log" aria-label="Game messages"></div></aside><section><canvas id="c" width="1440" height="1440" aria-label="Battlefield"></canvas>
-<div id="overtime" role="alert" hidden><b>OVERTIME</b><span>BASES NOW BURNING DOWN</span><small>No more repairs. The last bunker standing wins.</small></div>
+<div id="overtime" role="alert" hidden><b>OVERTIME</b><span>BASES NOW BURNING DOWN</span><small>No more repairs. The higher your rank, the slower your base burns.</small></div>
 <div id="count" role="status" hidden><b></b><small>Get ready: pick a beacon and move your ships</small></div>
 <div id="alarm" aria-hidden="true" hidden></div>
 <div id="evo" role="status" hidden></div>
@@ -198,7 +197,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <div><h3>Strategies</h3><ul><li>Fly your spawner ships toward the fight so new units arrive sooner. If they die as soon as they appear, pull back.</li><li>Control points make your army hit harder and spawn faster, so take the nearest early. Park units there with <kbd>H</kbd>, then send the rest elsewhere.</li><li>Attack in big waves and keep the pressure on: a bunker’s shield recharges after 6 quiet seconds.</li><li>A bunker blasts nearby attackers at half and quarter health. Have a second wave ready behind the first.</li><li>Team up against the leader, but watch your ally: a truce can end with only 5 seconds’ warning.</li><li>Save <kbd>Q</kbd> for a big crowd near your bunker.</li><li>Bots use flanks, pincers and feints. Check where the whole army is before chasing the first group you see, and be wary of one that backs off.</li><li>Let others wear a bunker down, then land the last hit for the bonus.</li><li>A new form isn’t always better, so giving a rival easy kills can push them into a weak one.</li></ul></div>
 <div><h3>Army</h3><ul><li>The army selector is the minimap on the right. Drag its worker onto a beacon (<kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd>). New units follow.</li><li>Put the worker in the middle to take it off.</li><li>To garrison your base, send your army to your own beacon, then press <kbd>H</kbd>. <kbd>H</kbd> holds units at their beacons so you can cover two or more points. Press again to add newcomers.</li><li><kbd>G</kbd> releases held units. <kbd>F</kbd> falls back and releases them too.</li></ul></div>
 <div><h3>Spawner ships</h3><ul><li>Click a ship, or press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> for both. A dashed white ring shows it’s selected.</li><li>Click the map to fly the selected ships there.</li><li>Patrol: press <kbd>T</kbd>, then click the far point. Ships go back and forth until you send them elsewhere.</li></ul></div>
-<div><h3>Upgrades and abilities</h3><ul><li>Once only computer players are left, <kbd>X</kbd> fast forwards.</li><li>At score milestones, pick an upgrade with <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd>. After 10 million, each costs 25% more than the last.</li><li>No upgrade limit. Faster spawning adds 10% more units per level, tougher units add 12% health, and a stronger bunker repairs 10%, gains 10% toughness and, up to level 5, adds shield, damage and targets.</li><li>A bunker fires a last-stand blast at half and at quarter health, clearing nearby attackers (✹ on the scoreboard, ✕ once used).</li><li>Overtime starts at 15:00: every bunker burns down and repairs stop.</li><li><kbd>Q</kbd>, then click inside the yellow ring around your bunker: orbital strike.</li><li><kbd>W</kbd>: speed burst.</li></ul></div>
+<div><h3>Upgrades and abilities</h3><ul><li>Once only computer players are left, <kbd>X</kbd> fast forwards.</li><li>At score milestones, pick an upgrade with <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd>. After 10 million, each costs 25% more than the last.</li><li>No upgrade limit. Faster spawning adds 10% more units per level, tougher units add 12% health, and a stronger bunker repairs 10%, gains 10% toughness and, up to level 5, adds shield, damage and targets.</li><li>A bunker fires a last-stand blast at half and at quarter health, clearing nearby attackers (✹ on the scoreboard, ✕ once used).</li><li>Overtime starts at 15:00: repairs stop and every bunker burns down. It burns by rank: the score leader’s slowest, last place fastest.</li><li><kbd>Q</kbd>, then click inside the yellow ring around your bunker: orbital strike.</li><li><kbd>W</kbd>: speed burst.</li></ul></div>
 <div><h3>Your bunker</h3><ul><li>Four guns fire on anything inside its ring.</li><li>The shield soaks damage and recharges after 6 quiet seconds.</li><li>At half and quarter health it lets off a blast that wipes nearby attackers.</li></ul></div>
 <div><h3>Truces</h3><ul><li>Offer one under the scoreboard. It starts when the other player accepts, and allies can’t hurt each other.</li><li>One ally at a time. Either side can end it, with 5 seconds’ notice.</li><li>All truces end when two players are left.</li></ul></div>
 <div><h3>Scoring bonuses</h3><ul><li><b>Control points ◆:</b> every beacon that isn’t a living player’s base. Have the most units there, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points.</li><li><b>Leader bounty:</b> units of the leader (★) are worth 50% more.</li><li><b>Bunker kill:</b> 100,000 points plus a tenth of the owner’s score, split by how much damage each attacker did.</li><li><b>Catch-up:</b> once the leader has 100,000, anyone below half the leader’s score earns more from kills and control points, up to double.</li><li><b>Voidbeast and Raider Hulk:</b> the reward is split by damage done.</li></ul></div>
@@ -305,7 +304,7 @@ const ASC=1e7,ascNeed=n=>ASC*(1.15**n-1)/.15,power_=p=>Math.floor(Math.log(1+Mat
 let vx=1080,vy=1080,z=1;
 const view=()=>z*Math.min(cv.width,cv.height)/W;
 // the battlefield fills the window: as wide as its column, as tall as the space left (never taller than wide)
-let quality=1,frameMs=16,slowFor=0; // quality drops if frames stay slow
+let owed=0,quality=1,frameMs=16,slowFor=0; // quality drops if frames stay slow
 function fit(){
  const w=cv.parentElement.clientWidth,h=Math.round(Math.max(Math.min(w,360),Math.min(w,innerHeight-cv.getBoundingClientRect().top-scrollY-170)));
  // one canvas pixel per screen pixel, so nothing is stretched or squeezed
@@ -348,7 +347,7 @@ const earned=p=>{let i=0;while(i<T.length-1&&p.score>=T[i+1][1]/scale)i++;return
 const FLOOR=.75,floorTier=()=>Math.floor(FLOOR*(1+Math.max(0,...P.filter(q=>!q.dead).map(earned))))-1;
 const tier=p=>p.dead?earned(p):Math.max(earned(p),floorTier());
 const pit=(x,y)=>Math.hypot(x-W/2,y-W/2)<PR;
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const dist=(a,b)=>{const x=a.x-b.x,y=a.y-b.y;return Math.sqrt(x*x+y*y)}; // far quicker than Math.hypot
 function mass(p,pt){p.rally=pt;p.back=false;U.forEach(u=>{if(u.p===p&&!u.hold)u.go=pt})}
 function recall(p){p.back=true;p.rally=null;U.forEach(u=>{if(u.p===p&&!u.hold)u.go=[p.sx,p.sy]})}
 // holding: units standing at a beacon stay there and ignore the selector until released
@@ -412,6 +411,8 @@ function truces(dt){
 // A bunker doesn't toughen with its owner's stage. Instead a strong attacker's hit is softened: it still does more
 // than an early unit's, but only a little more. Bunker guns grow slowly; the orbital strike keeps pace with the stage.
 const siege=()=>1+Math.max(0,clock-360)/80; // from minute 6 players hit bunkers harder and harder, so sieges land
+// overtime burn: 30% of the full rate for the leader, 50% for 2nd up to 100% for last
+const standings=()=>P.filter(p=>!p.dead).sort((a,b)=>b.score-a.score||b.hp-a.hp),burnShare=(i,n)=>!i?.3:n<3?1:.5+.5*(i-1)/(n-2);
 const toughness=p=>1+.1*p.up[2],soften=d=>d>80?80*(d/80)**.5:d;
 const guns=p=>Math.max(1,T[earned(p)][2]/300)**.4,strikePower=p=>Math.max(1,T[tier(p)][2]/300)*(1+.3*power_(p));
 const hpText=n=>n<1e5?String(Math.ceil(n)):n<1e6?Math.round(n/1e3)+'k':+(n/1e6).toFixed(1)+'M';
@@ -577,15 +578,15 @@ function step(dt){
     to=null;
     if(u.cd<=0){
      u.cd=k[4];const w=WPN[uname(k,u.p.f)]||'tracer';sfx(w,u.x,u.y);hurt(tg,k[3]*(u.m||1)*boost(u.p),u.p);u.a=Math.atan2(tg.y-u.y,tg.x-u.x);const life=LIFE[w];if(shots.length<500)shots.push([u.x,u.y,tg.x,tg.y,u.p.i,life,w,life]);
-     if(k[9])for(const v of U)if(v!==tg&&v.p!==u.p&&dist(v,tg)<k[9])hurt(v,k[3]*.6*(u.m||1)*boost(u.p),u.p);
+     if(k[9]){const r=Math.ceil(k[9]/200),sx=tg.x/200|0,sy=tg.y/200|0;for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(const v of G.get((sx+a)*100+sy+b)||[])if(v!==tg&&v.p!==u.p&&dist(v,tg)<k[9])hurt(v,k[3]*.6*(u.m||1)*boost(u.p),u.p)}
     }
    }else to=[tg.x,tg.y];
   }
   if(to){
-   let dx=to[0]-u.x,dy=to[1]-u.y,d=Math.hypot(dx,dy);
+   let dx=to[0]-u.x,dy=to[1]-u.y,d=Math.sqrt(dx*dx+dy*dy);
    if(d>18){
     dx/=d;dy/=d;
-    const cx=u.x-W/2,cy=u.y-W/2,r=Math.hypot(cx,cy)||1;
+    const cx=u.x-W/2,cy=u.y-W/2,r=Math.sqrt(cx*cx+cy*cy)||1;
     if(!k[7]&&r<PR+35&&dx*cx+dy*cy<0){ // steer ground units round the pit
      const s=cx*dy-cy*dx>0?1:-1;dx=-cy/r*s+cx/r*.2;dy=cx/r*s+cy/r*.2}
     u.a=Math.atan2(dy,dx);const sp=k[6]*1.2*(u.p.rushT>0?1.7:1)*dt;u.x+=dx*sp;u.y+=dy*sp;
@@ -600,7 +601,7 @@ function step(dt){
    const cx=a.x/76|0,cy=a.y/76|0,air=a.k[7]?1000000:0;
    for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const cell=H.get(air+(cx+i)*1000+cy+j);if(!cell)continue;
     for(const b of cell){const dx=b.x-a.x,dy=b.y-a.y,m=(a.k[12]+b.k[12])*1.55;
-     if(dx<m&&dx>-m&&dy<m&&dy>-m){const d=Math.hypot(dx,dy)||1,o=(m-d)/d*.3;if(o>0){if(!a.k.boss){a.x-=dx*o;a.y-=dy*o}if(!b.k.boss){b.x+=dx*o;b.y+=dy*o}}}}}
+     if(dx<m&&dx>-m&&dy<m&&dy>-m){const d=Math.sqrt(dx*dx+dy*dy)||1,o=(m-d)/d*.3;if(o>0){if(!a.k.boss){a.x-=dx*o;a.y-=dy*o}if(!b.k.boss){b.x+=dx*o;b.y+=dy*o}}}}}
    const key=air+cx*1000+cy,own=H.get(key);own?own.push(a):H.set(key,[a]);
   }
  }
@@ -615,10 +616,11 @@ function step(dt){
  ai(dt);
  shots=shots.filter(s=>(s[5]-=dt)>0);
  const left=P.filter(p=>!p.dead).length;
- if(clock>=OVERTIME&&left>1){ // the healthiest bunker can't burn out, so there's always a winner
-  if(clock-dt<OVERTIME)say2('Overtime: every bunker is burning down, and repairs no longer work');
-  const best=P.filter(p=>!p.dead).sort((a,b)=>b.hp-a.hp||b.score-a.score)[0],burn=(200+(clock-OVERTIME))*dt;
-  for(const p of P)if(!p.dead)p.hp=p===best?Math.max(1,p.hp-burn):p.hp-burn;
+ if(clock>=OVERTIME&&left>1){ // burn goes by the leaderboard, slowest for the leader; the healthiest bunker can't burn out, so there's always a winner
+  if(clock-dt<OVERTIME)say2('Overtime: bunkers are burning down, the leader\u2019s slowest, and repairs no longer work');
+  const burn=(100+(clock-OVERTIME)/2)*dt;
+  const best=P.filter(p=>!p.dead).sort((a,b)=>b.hp-a.hp||b.score-a.score)[0];
+  standings().forEach((p,i)=>{const hp=p.hp-burn*burnShare(i,left);p.hp=p===best?Math.max(1,hp):hp});
  }
  for(const p of P){
   if(!p.dead&&p.hp<=0){p.dead=true;p.place=left;CP.push({i:HOME[p.i],o:-1}); // the empty base can be held like any control point
@@ -1827,7 +1829,8 @@ function loop(t){
  const dt=Math.min(.05,(t-(last||t))/1000);last=t;
  if(guest){shots=shots.filter(s=>(s[5]-=dt)>0);smooth()}else if(!paused){if(count>0)count=Math.max(0,count-dt); // get ready: nothing moves until it reaches zero
   else if(!over){ // fast forward runs extra steps, stopping early if the computer can't keep up
-   canFF=humansOut();if(!canFF)speed=1;const t0=performance.now();for(let n=0;n<speed&&!over;n++){step(dt);if(performance.now()-t0>30)break}}else shots=shots.filter(s=>(s[5]-=dt)>0)}
+   canFF=humansOut();if(!canFF)speed=1;owed=Math.min(.05,owed+dt);if(owed>=.012){ // a 120 Hz screen doesn't need twice the work
+    const t0=performance.now();for(let n=0;n<speed&&!over;n++){step(owed);if(performance.now()-t0>30)break}owed=0}}else shots=shots.filter(s=>(s[5]-=dt)>0)}
  if(!guest&&roomCode&&$('menu').hidden)broadcast(t);
  draw();
   if(t-hudAt>200){hudAt=t;hud();hudExtras()}
@@ -1850,7 +1853,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<16;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.39';
+const VERSION='1.41';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
