@@ -50,6 +50,8 @@ html{scrollbar-gutter:stable}
 #opts>div{margin:auto;width:min(340px,92vw);box-sizing:border-box;background:#0e1626;border:1px solid #6ea8ff88;padding:16px 18px;text-align:center}
 #opts h2{margin:0 0 10px}#opts p{margin:10px 0}#opts button{margin:3px}#opts .note{color:var(--mute);font-size:13px}
 #opts label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:14px 0;text-align:left}#opts input{grid-column:1;width:100%}
+#alarm{position:fixed;inset:0;z-index:5;pointer-events:none;border:5px solid #ff3b4e;box-shadow:inset 0 0 50px 12px #ff1f3599;animation:alarm .7s ease-in-out infinite alternate}#alarm[hidden]{display:none}
+@keyframes alarm{from{opacity:.3}to{opacity:1}}@media(prefers-reduced-motion:reduce){#alarm{animation:none}}
 #hudL,#hudR{position:fixed;z-index:6;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}#hudL[hidden],#hudR[hidden]{display:none}
 #hudR{pointer-events:none}
 #up{display:flex;flex-direction:column;gap:5px;background:#0e1626d9;border:2px solid #ffd84a;padding:8px;font-size:13px;text-align:center}#up[hidden]{display:none}
@@ -80,6 +82,9 @@ body.guest :is(#menu label:has(#bots,#len,#win),#start,#host,#menu hr,#code,#joi
 #board{width:100%;table-layout:fixed;border-collapse:collapse;margin:6px 0 4px;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.3}
 #board th,#board td{text-align:right;padding:3px 2px;border-bottom:1px solid #6ea8ff33;white-space:nowrap;overflow:hidden}
 #board th{color:var(--mute);font-weight:500}#board .who{text-align:left;padding-left:5px;text-overflow:ellipsis}#board .u{text-align:center}
+#board .vit{display:flex;align-items:center;gap:3px;margin-top:2px}#board .hpb{flex:1;min-width:0;height:6px;background:#000a;border:1px solid #ffffff33}#board .hpb i{display:block;height:100%}
+#board .ls{font-size:11px;line-height:1;width:11px;text-align:center}#board .ls.used{color:#ff4d5e}
+#me .note .line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #board tr.mine{background:#ffffff14}#board tr.gone{opacity:.45}#board svg{vertical-align:-2px}
 #hud .note{min-height:3em;margin-top:6px;font-size:13px;line-height:1.5}
 #legend em{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1px;max-width:41px}
@@ -110,12 +115,17 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <p id="lobby" role="status"></p>
 <ul id="players" aria-label="Players in the lobby"></ul>
 <p><button id="menuMusic">Music on</button><button id="menuVol">Volume (Esc)</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
-<details id="notes" open><summary>What's new in v1.19</summary><ul>
-<li>Computer players gang up on badly damaged bunkers, the leader's first, and no longer sit on huge armies.</li>
-<li>The bunker bonus is now 100,000 plus 10% of the owner's score (was 25%).</li>
-<li>Catch-up: players far behind the leader earn up to double from kills and control points.</li>
-<li><kbd>H</kbd> now works at your own base, so you can leave a garrison there.</li>
-<li>Each faction has a new, distinct theme, and the lobby plays the faction you pick.</li>
+<details id="notes" open><summary>What's new in v1.21</summary><ul>
+<li>The text under the scoreboard keeps a fixed height instead of jumping.</li>
+<li>Bunkers grow with their owner's stage: tougher, with harder-hitting guns. The number on a bunker now shows its real strength.</li>
+<li>When your bunker is attacked, the edge of your screen flashes red, an alarm sounds and a message appears.</li>
+<li>Upgrades rebalanced: spawning +10% per level, toughness +12%, and the bunker upgrade now repairs 25% and adds 25% toughness.</li>
+<li>The scoreboard shows each bunker's health and its two last stands.</li>
+<li>Combat sounds come from where you're looking.</li>
+<li>Truces come with reasons.</li>
+<li>The Brood theme is pitched higher so it's easier to hear.</li>
+<li>Bots sprint home the moment their bunker is hit.</li>
+<li>Overtime: from 15:00 every bunker burns down and repairs stop, so games always end.</li>
 </ul></details>
 </div>
 <aside id="brief" aria-label="About the game">
@@ -147,6 +157,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <h1>powerCreeps <small class="ver"></small></h1>
 <div id="wrap"><aside id="legend" aria-label="Unit legend"></aside><section><canvas id="c" width="1440" height="1440" aria-label="Battlefield"></canvas>
 <div id="count" role="status" hidden><b></b><small>Get ready: pick a beacon and move your ships</small></div>
+<div id="alarm" aria-hidden="true" hidden></div>
 <div id="hudL"><div id="up" hidden><b id="upTitle">Upgrade ready</b><button id="u0"></button><button id="u1"></button><button id="u2"></button></div></div>
 <div id="hudR"><div id="evo" role="status" hidden></div><div id="feed" role="log" aria-label="Game messages"></div></div>
 <button id="s0">Ship 1 (1)</button><button id="s1">Ship 2 (2)</button><button id="s2">Both ships (3)</button><br><button id="patrol">Patrol (T)</button><button id="recall">Fall back (F)</button><button id="ff" hidden>Fast forward (X)</button><button id="hold">Hold position (H)</button><button id="release">Release held (G)</button><button id="strike">Orbital strike (Q)</button><button id="rush">Speed burst (W)</button><button id="gear">Menu (Esc)</button>
@@ -156,7 +167,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <div><h3>Strategies</h3><ul><li>Fly your spawner ships toward the fight so new units arrive sooner. If they die as soon as they appear, pull back.</li><li>Control points make your army hit harder and spawn faster, so take the nearest early. Park units there with <kbd>H</kbd>, then send the rest elsewhere.</li><li>Attack in big waves and keep the pressure on: a bunker’s shield recharges after 6 quiet seconds.</li><li>A bunker blasts nearby attackers at half and quarter health. Have a second wave ready behind the first.</li><li>Team up against the leader, but watch your ally: a truce can end with only 5 seconds’ warning.</li><li>Save <kbd>Q</kbd> for a big crowd near your bunker.</li><li>Let others wear a bunker down, then land the last hit for the bonus.</li><li>A new form isn’t always better, so giving a rival easy kills can push them into a weak one.</li></ul></div>
 <div><h3>Army</h3><ul><li>The army selector is the minimap on the right. Drag its worker onto a beacon (<kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd>). New units follow.</li><li>Put the worker in the middle to take it off.</li><li>To garrison your base, send your army to your own beacon, then press <kbd>H</kbd>. <kbd>H</kbd> holds units at their beacons so you can cover two or more points. Press again to add newcomers.</li><li><kbd>G</kbd> releases held units. <kbd>F</kbd> falls back and releases them too.</li></ul></div>
 <div><h3>Spawner ships</h3><ul><li>Click a ship, or press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> for both. A dashed white ring shows it’s selected.</li><li>Click the map to fly the selected ships there.</li><li>Patrol: press <kbd>T</kbd>, then click the far point. Ships go back and forth until you send them elsewhere.</li></ul></div>
-<div><h3>Upgrades and abilities</h3><ul><li>Once only computer players are left, <kbd>X</kbd> fast forwards.</li><li>At score milestones, pick an upgrade with <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd>.</li><li>No upgrade limit, but spawn speed grows more slowly after level 4.</li><li><kbd>Q</kbd>, then click inside the yellow ring around your bunker: orbital strike.</li><li><kbd>W</kbd>: speed burst.</li></ul></div>
+<div><h3>Upgrades and abilities</h3><ul><li>Once only computer players are left, <kbd>X</kbd> fast forwards.</li><li>At score milestones, pick an upgrade with <kbd>4</kbd>, <kbd>5</kbd> or <kbd>6</kbd>.</li><li>No upgrade limit. Faster spawning adds 10% more units per level, tougher units add 12% health, and a stronger bunker repairs 25%, gains 25% toughness and hits harder.</li><li>A bunker fires a last-stand blast at half and at quarter health, clearing nearby attackers (✹ on the scoreboard, ✕ once used).</li><li>Overtime starts at 15:00: every bunker burns down and repairs stop.</li><li><kbd>Q</kbd>, then click inside the yellow ring around your bunker: orbital strike.</li><li><kbd>W</kbd>: speed burst.</li></ul></div>
 <div><h3>Your bunker</h3><ul><li>Four guns fire on anything inside its ring.</li><li>The shield soaks damage and recharges after 6 quiet seconds.</li><li>At half and quarter health it lets off a blast that wipes nearby attackers.</li></ul></div>
 <div><h3>Truces</h3><ul><li>Offer one under the scoreboard. It starts when the other player accepts, and allies can’t hurt each other.</li><li>One ally at a time. Either side can end it, with 5 seconds’ notice.</li><li>All truces end when two players are left.</li></ul></div>
 <div><h3>Scoring bonuses</h3><ul><li><b>Control points ◆:</b> every beacon that isn’t a starting base. Have the most units there, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points.</li><li><b>Leader bounty:</b> units of the leader (★) are worth 50% more.</li><li><b>Bunker kill:</b> the last hit earns 100,000 points plus a tenth of the owner’s score.</li><li><b>Catch-up:</b> once the leader has 100,000, anyone below half the leader’s score earns more from kills and control points, up to double.</li><li><b>Voidbeast:</b> 25,000 points for the last hit.</li></ul></div>
@@ -208,9 +219,10 @@ T.push(
 T.sort((a,b)=>a[1]-b[1]);
 // neutral monster: not part of the evolution ladder
 const MK=['Voidbeast',Infinity,12000,250,1.2,90,45,1,1,100,25000,8,34,1],N={i:8,score:0,dead:false,back:false};
-const UPS=[['Faster spawning','+12% spawn speed'],['Tougher units','+20% health for new units'],['Stronger bunker','harder guns, bigger shield']];
+const UPS=[['Faster spawning','+10% spawn speed'],['Tougher units','+12% health for new units'],['Stronger bunker','repairs 25%, +25% toughness, harder guns']];
 const MILES=[15000,60000,160000,320000,600000,1000000,1600000,2500000,3800000,5500000,7500000,10000000];
 const SHIELD=p=>10000+5000*p.up[2];
+const OVERTIME=900; // from minute 15 every bunker burns down, so a game always ends
 const RANGE=400,inRange=(p,x,y)=>Math.hypot(x-p.x,y-p.y)<=RANGE; // strikes only reach around your own bunker
 let clock=0,CP=[],zaps=[],lead=null,news='',newsT=0,eventT=0,cpT=0,strikeArm=false;
 let feedList=[],count=0,shownCount=0,goUntil=0;
@@ -295,7 +307,7 @@ function hold(p,only,max=Infinity){
 }
 function release(p){for(const u of U)if(u.p===p&&u.hold){u.hold=null;u.go=p.back?[p.sx,p.sy]:p.rally}}
 function spawn(p){
- const k=T[tier(p)],m=1+.3*power_(p),hp=k[2]*(1+.2*p.up[1])*m;
+ const k=T[tier(p)],m=1+.3*power_(p),hp=k[2]*(1+.12*p.up[1])*m;
  for(const s of p.ships){
   const x=s.x,y=s.y;
   if(!k[7]&&pit(x,y))continue;
@@ -310,14 +322,19 @@ const held=p=>Math.min(5,CP.filter(c=>c.o===p.i).length),boost=p=>1+.08*held(p);
 const cpRate=()=>150+Math.round(Math.max(0,...P.map(p=>p.score))*.001); // per point, per second
 const cpPay=p=>p===lead?Math.round(cpRate()/2):cpRate(); // the leader gets half, so points help others catch up
 const truceDone=(a,b)=>{a.ally=b.ally=-1;a.breakT=b.breakT=0};
+const WHY={
+ on:['7 ate 9','they both forgot what they were fighting about','the Voidbeast looked at them funny','it is snack time','they like the same pizza toppings','one of them said pretty please','their moms set up a playdate','the union requires a break','they want to start a book club','neither read the rules','they are saving on laser batteries','Mercury is in retrograde','they share a Wi-Fi password','enemy of my enemy owes me five bucks','they pinky promised','somebody brought donuts'],
+ off:['someone ate the last donut','of a dispute over the aux cord','of one unreturned lawnmower','the pinky promise was fake','somebody replied all','of creative differences','one of them spoiled the ending','the free trial expired','pineapple came up','of a very suspicious look']};
+let lastWhy='';
+const why=k=>{let w;do{w=WHY[k][Math.random()*WHY[k].length|0]}while(w===lastWhy);return lastWhy=w};
 function truce(p,j){
  const q=P[j];if(!q||q===p||p.dead||q.dead||P.filter(o=>!o.dead).length<=2)return;
  const A=NAME[p.i],B_=NAME[q.i];
- if(p.ally===j){if(!p.breakT){p.breakT=q.breakT=5;say2(`${A} ends the truce with ${B_} in 5 seconds`)}return}
+ if(p.ally===j){if(!p.breakT){p.breakT=q.breakT=5;say2(`${A} ends the truce with ${B_} in 5 seconds because ${why('off')}`)}return}
  if(p.ally>=0||q.ally>=0)return;
  if(q.offer>>p.i&1){ // they asked first, so this accepts
   p.ally=q.i;q.ally=p.i;p.offer=q.offer=0;p.since=q.since=clock;p.lasts=q.lasts=60+Math.random()*90;
-  for(const u of U)u.tg=null;say2(`${A} and ${B_} have a truce`)}
+  for(const u of U)u.tg=null;say2(`${A} and ${B_} have a truce because ${why('on')}`)}
  else if(p.offer>>j&1)p.offer&=~(1<<j); // take the offer back
  else{p.offer|=1<<j;p.offerT=30;say2(`${A} offers ${B_} a truce`)}
 }
@@ -338,18 +355,21 @@ function truces(dt){
   else if(alive.length>3&&Math.random()<.05){const free=alive.filter(q=>q!==p&&q!==lead&&q.ally<0);if(free.length)truce(p,free[Math.random()*free.length|0].i)}
  }
 }
+// bunkers keep pace with their owner's stage: toughness follows unit damage, guns follow unit health
+const armor=p=>Math.max(1,T[tier(p)][3]/25)*(1+.3*power_(p))*(1+.25*p.up[2]),guns=p=>Math.max(1,T[tier(p)][2]/300)*(1+.3*power_(p));
+const hpText=n=>n<1e5?String(Math.ceil(n)):n<1e6?Math.round(n/1e3)+'k':+(n/1e6).toFixed(1)+'M';
 function hurt(t,d,by){
  if(t.hp<=0||(t.k?t.p:t).ally===by.i)return; // allies can't hurt each other
- if(!t.k){t.quiet=0;t.lastHit=by;const a=Math.min(t.sh,d);t.sh-=a;d-=a} // bunkers: shield first
+ if(!t.k){t.quiet=0;t.lastHit=by;t.struckAt=clock;d/=armor(t);const a=Math.min(t.sh,d);t.sh-=a;d-=a} // bunkers: shield first
  t.hp-=d;
- if(t.hp<=0&&t.k){const pts=Math.round(t.k[10]*(t.p===lead&&by!==lead?1.5:1)*(by.src?catchUp(by):1));by.score+=pts;if(by.src)by.src[t.p===N?'beast':'kills']+=pts;if(t.p.src)t.p.lost++;sfx('die');if(by!==N)by.kills=(by.kills||0)+1;if(shots.length<500)shots.push([t.x,t.y,t.x,t.y,t.p.i,.3,'die',.3])}
+ if(t.hp<=0&&t.k){const pts=Math.round(t.k[10]*(t.p===lead&&by!==lead?1.5:1)*(by.src?catchUp(by):1));by.score+=pts;if(by.src)by.src[t.p===N?'beast':'kills']+=pts;if(t.p.src)t.p.lost++;sfx('die',t.x,t.y);if(by!==N)by.kills=(by.kills||0)+1;if(shots.length<500)shots.push([t.x,t.y,t.x,t.y,t.p.i,.3,'die',.3])}
 }
-function fxBig(x,y,pi,type,max){shots.unshift([x,y,x,y,pi,max,type,max]);sfx(type)}
+function fxBig(x,y,pi,type,max){shots.unshift([x,y,x,y,pi,max,type,max]);sfx(type,x,y)}
 function lastStand(p){
  for(const u of U)if(u.p!==p&&u.p.ally!==p.i&&u.hp>0&&dist(u,p)<380){u.hp=0;if(shots.length<500)shots.push([u.x,u.y,u.x,u.y,u.p.i,.3,'die',.3])}
  fxBig(p.x,p.y,p.i,'nova',.8);say2(NAME[p.i]+"'s bunker fired its last-stand blast");
 }
-function upgrade(p,k){if(p.due<1||!UPS[k])return;p.up[k]++;p.taken++;p.due--;if(k===2)p.sh=Math.min(SHIELD(p),p.sh+5000)}
+function upgrade(p,k){if(p.due<1||!UPS[k])return;p.up[k]++;p.taken++;p.due--;if(k===2){p.sh=Math.min(SHIELD(p),p.sh+5000);if(clock<OVERTIME)p.hp=Math.min(40000,p.hp+10000)}}
 function strike(p,x,y){if(p.q>0||!inRange(p,x,y))return;p.q=60;zaps.push({x,y,p:p.i,t:1,r:220,d:1500})}
 function rush(p){if(p.w>0)return;p.w=45;p.rushT=8}
 function event(){
@@ -363,7 +383,7 @@ function beast(u,dt){
  u.cd-=dt; // it stays until somebody kills it
  const to=tg||{x:W/2,y:W/2},d=Math.hypot(to.x-u.x,to.y-u.y)||1;
  u.a=Math.atan2(to.y-u.y,to.x-u.x);
- if(tg&&d<u.k[5]+u.k[12]){if(u.cd<=0){u.cd=u.k[4];for(const v of U)if(v.p!==N&&dist(v,tg)<u.k[9])hurt(v,u.k[3],N);shots.push([u.x,u.y,tg.x,tg.y,8,.4,'plasma',.4]);sfx('plasma')}}
+ if(tg&&d<u.k[5]+u.k[12]){if(u.cd<=0){u.cd=u.k[4];for(const v of U)if(v.p!==N&&dist(v,tg)<u.k[9])hurt(v,u.k[3],N);shots.push([u.x,u.y,tg.x,tg.y,8,.4,'plasma',.4]);sfx('plasma',u.x,u.y)}}
  else if(d>20){u.x+=(to.x-u.x)/d*u.k[6]*dt;u.y+=(to.y-u.y)/d*u.k[6]*dt}
 }
 function extras(dt){
@@ -397,7 +417,7 @@ function step(dt){
   }
   p.sx=(p.ships[0].x+p.ships[1].x)/2;p.sy=(p.ships[0].y+p.ships[1].y)/2;
   if(p.dead)continue;
-  p.t+=dt;if(p.t>.65/boost(p)/(1+.12*Math.min(4,p.up[0])+.04*Math.max(0,p.up[0]-4))){p.t=0;spawn(p)}}
+  p.t+=dt;if(p.t>.65/boost(p)/(1+.1*p.up[0])){p.t=0;spawn(p)}}
  const G=new Map(); // grid so units only check neighbours
  for(const v of U){const key=(v.x/200|0)*100+(v.y/200|0);G.has(key)?G.get(key).push(v):G.set(key,[v])}
  for(const u of U){
@@ -422,7 +442,7 @@ function step(dt){
    if(best<=k[5]+k[12]){
     to=null;
     if(u.cd<=0){
-     u.cd=k[4];const w=WPN[uname(k,u.p.f)]||'tracer';sfx(w);hurt(tg,k[3]*(u.m||1)*boost(u.p),u.p);u.a=Math.atan2(tg.y-u.y,tg.x-u.x);const life=LIFE[w];if(shots.length<500)shots.push([u.x,u.y,tg.x,tg.y,u.p.i,life,w,life]);
+     u.cd=k[4];const w=WPN[uname(k,u.p.f)]||'tracer';sfx(w,u.x,u.y);hurt(tg,k[3]*(u.m||1)*boost(u.p),u.p);u.a=Math.atan2(tg.y-u.y,tg.x-u.x);const life=LIFE[w];if(shots.length<500)shots.push([u.x,u.y,tg.x,tg.y,u.p.i,life,w,life]);
      if(k[9])for(const v of U)if(v!==tg&&v.p!==u.p&&dist(v,tg)<k[9])hurt(v,k[3]*.6*(u.m||1)*boost(u.p),u.p);
     }
    }else to=[tg.x,tg.y];
@@ -454,13 +474,18 @@ function step(dt){
   if(p.dead||(p.cd-=dt)>0)continue;
   const ts=U.filter(u=>u.p!==p&&u.p.ally!==p.i&&u.hp>0&&dist(u,p)<200).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,4+2*p.up[2]);
   if(ts.length)p.cd=.4;
-  for(const t of ts){hurt(t,45*(1+.5*p.up[2]),p);shots.push([p.x,p.y-26,t.x,t.y,p.i,.18,'tracer',.18])}
+  for(const t of ts){hurt(t,45*(1+.5*p.up[2])*guns(p),p);shots.push([p.x,p.y-26,t.x,t.y,p.i,.18,'tracer',.18])}
  }
  extras(dt);
  truces(dt);
  ai(dt);
  shots=shots.filter(s=>(s[5]-=dt)>0);
  const left=P.filter(p=>!p.dead).length;
+ if(clock>=OVERTIME&&left>1){ // the healthiest bunker can't burn out, so there's always a winner
+  if(clock-dt<OVERTIME)say2('Overtime: every bunker is burning down, and repairs no longer work');
+  const best=P.filter(p=>!p.dead).sort((a,b)=>b.hp-a.hp||b.score-a.score)[0],burn=(200+(clock-OVERTIME))*dt;
+  for(const p of P)if(!p.dead)p.hp=p===best?Math.max(1,p.hp-burn):p.hp-burn;
+ }
  for(const p of P){
   if(!p.dead&&p.hp<=0){p.dead=true;p.place=left;fxBig(p.x,p.y,p.i,'baseboom',2.6);const k=p.lastHit;
    if(k&&k!==p){const bonus=100000+Math.round(p.score*.1);k.score+=bonus;k.src.bunkers+=bonus;say2(`${NAME[k.i]} destroyed ${NAME[p.i]}'s bunker: +${bonus.toLocaleString()} points`)}}
@@ -499,7 +524,10 @@ function ai(dt){
  for(const me of P.filter(p=>AI.has(p.i))){
  me.idle=(me.idle||0)+dt;
  if(me.dead)continue;
- if(me.due>0){const fav={turtle:2,harasser:1,hunter:1}[me.style]??0;upgrade(me,Math.random()<.5?fav:Math.random()*3|0);if(me.due>0)upgrade(me,1)}
+ if(me.due>0){const fav={turtle:2,harasser:1,hunter:1}[me.style]??0;upgrade(me,me.hp<30000?2:Math.random()<.5?fav:Math.random()*3|0);if(me.due>0)upgrade(me,1)}
+ const struck=clock-(me.struckAt??-99)<4&&U.some(u=>u.p!==me&&!u.p.dead&&u.p.ally!==me.i&&dist(u,me)<400);
+ if(struck&&!me.defending)me.wait=0; // don't wait for the next think while the bunker is being hit
+ me.defending=struck;
  if((me.wait-=dt)>0)continue;
  for(const c of CP){const b=B[c.i],here=U.filter(u=>u.p===me&&Math.hypot(u.x-b[0],u.y-b[1])<260);
   if(here.length>=16)hold(me,b,Math.max(0,12-here.filter(u=>u.hold).length))}
@@ -517,11 +545,11 @@ function ai(dt){
  const theirs=army(them);
  const open=B.map((b,i)=>i).filter(i=>!P.some(p=>!p.dead&&HOME[p.i]===i));
  const ratio=power(mine)/(power(theirs)||1),base=B[HOME[them.i]],mid=CP.length?B[CP[Math.random()*CP.length|0].i]:open.length?B[open[Math.random()*open.length|0]]:base;
- const near=U.filter(u=>u.p!==me&&!u.p.dead&&u.p.ally!==me.i&&dist(u,me)<300),intruder=near.length>=10&&near[0]; // ignore stragglers
+ const near=U.filter(u=>u.p!==me&&!u.p.dead&&u.p.ally!==me.i&&dist(u,me)<300),intruder=(near.length>=(struck?1:10))&&near[0]; // ignore stragglers that aren't hurting anything
  const attack=()=>{me.push=mine.length*.2;me.idle=0;mass(me,base);rush(me)};
  if(me.q<=0){ // strike attackers at home first, otherwise the victim's crowd
-  const crowd=(intruder?near:theirs).filter(u=>inRange(me,u.x,u.y));if(crowd.length>=15){const u=crowd[Math.random()*crowd.length|0];strike(me,u.x,u.y)}}
- if(intruder){release(me);me.grudge=intruder.p;mass(me,B[HOME[me.i]])}
+  const crowd=(intruder?near:theirs).filter(u=>inRange(me,u.x,u.y));if(crowd.length>=(struck?5:15)){const u=crowd[Math.random()*crowd.length|0];strike(me,u.x,u.y)}}
+ if(intruder){release(me);me.grudge=intruder.p;me.push=0;mass(me,B[HOME[me.i]]);if(struck)rush(me)} // sprint home
  else if(prey&&mine.length>=25){mass(me,B[HOME[prey.i]]);me.idle=0;rush(me)} // finish off a damaged bunker
  else if(me.push>0&&mine.length>me.push&&me.idle<45)mass(me,base); // see the attack through
  else if(mine.length>250||me.idle>=(me.style==='turtle'?75:110)&&mine.length>15)attack(); // nobody sits still or stockpiles forever
@@ -584,6 +612,7 @@ function shape(x,y,r,n,col,air){
 }
 function text(s,x,y,size,col='#e4ecf7'){g.fillStyle=col;g.font=`700 ${size}px "Chakra Petch",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)}
 function placeHud(){
+ document.getElementById('alarm').hidden=performance.now()-hitAt>1500||watch||over!==''||!P[ME]||P[ME].dead||!document.getElementById('menu').hidden;
  const L=document.getElementById('hudL'),R=document.getElementById('hudR'),r=cv.getBoundingClientRect(),wide=document.documentElement.clientWidth;
  const top=Math.max(r.top,0),bottom=Math.min(r.bottom,innerHeight),left=Math.max(r.left,0),right=Math.min(r.right,wide);
  const off=!document.getElementById('menu').hidden||!document.getElementById('opts').hidden||bottom-top<80;L.hidden=R.hidden=off;
@@ -785,7 +814,7 @@ function healthBar(p){
  const {x,y}=p,hp=Math.max(0,p.hp)/40000;
  g.fillStyle='#000c';g.fillRect(x-60,y+62,120,18);g.fillStyle=COL[p.i];g.fillRect(x-58,y+64,116*hp,14);
  g.fillStyle='#000c';g.fillRect(x-60,y+82,120,9);g.fillStyle='#8fe3ff';g.fillRect(x-58,y+84,116*Math.max(0,p.sh)/SHIELD(p),5);
- text(Math.max(0,Math.ceil(p.hp)),x,y+72,15,hp>.55?'#0b1220':'#fff');
+ text(hpText(Math.max(0,p.hp)*armor(p)),x,y+72,15,hp>.55?'#0b1220':'#fff');
  if(p.ally>=0)text('⇄ truce with '+NAME[p.ally],x,y+106,20,COL[p.ally]);
 }
 function wreck(p){
@@ -1004,19 +1033,24 @@ function hud(){
  const ord=n=>({1:'1st',2:'2nd',3:'3rd'}[n]||n+'th')+' place';
  const alive=P.filter(p=>!p.dead).sort((a,b)=>b.score-a.score),out=P.filter(p=>p.dead).sort((a,b)=>a.place-b.place);
  // ranked by score, then knocked-out players by finishing place
+ const vitals=p=>{const hp=p.dead?0:Math.max(0,Math.round(p.hp/400));
+  return `<div class="vit"><span class="hpb" title="Bunker health ${hp}%"><i style="width:${hp}%;background:${COL[p.i]}"></i></span>${[0,1].map(i=>p.dead||p.blasts>i?'<b class="ls used" title="Last stand used">✕</b>':`<b class="ls" title="Last stand ready" style="color:${COL[p.i]}">✹</b>`).join('')}</div>`};
  const time=`${clock/3600>=1?(clock/3600|0)+':'+String(clock/60%60|0).padStart(2,'0'):clock/60|0}:${String(clock%60|0).padStart(2,'0')}`;
  const rows=[...alive,...out].map((p,rank)=>{
   const t=tier(p),pow=power_(p),form=uname(T[t],p.f)+(pow?' +'+pow:'');
-  const who=`<td>${rank+1}</td><td class="who" title="${NAME[p.i]} · ${FACTIONS[p.f||0]}${p.dead?'':' · '+form}">${badge(p.f,COL[p.i],FACTIONS[p.f||0])} ${p===lead&&!over?'★':''}${NAME[p.i]}${p.ally>=0?' ⇄'+badge(P[p.ally].f,COL[p.ally],'Truce with '+NAME[p.ally]):''}</td><td>${short(p.score)}</td>`;
+  const who=`<td>${rank+1}</td><td class="who" title="${NAME[p.i]} · ${FACTIONS[p.f||0]}${p.dead?'':' · '+form}">${badge(p.f,COL[p.i],FACTIONS[p.f||0])} ${p===lead&&!over?'★':''}${NAME[p.i]}${p.ally>=0?' ⇄'+badge(P[p.ally].f,COL[p.ally],'Truce with '+NAME[p.ally]):''}${vitals(p)}</td><td>${short(p.score)}</td>`;
   const mid=p.dead?`<td colspan="2">${ord(p.place)}</td>`:`<td>${U.filter(u=>u.p===p).length}</td><td>${t+1}${pow?'+'+pow:''}</td>`;
   return `<tr class="${p.dead?'gone':''}${!watch&&p.i===ME?' mine':''}">${who}${mid}<td>${short(p.kills||0)}</td>${p.up.map(v=>`<td class="u">${v||'·'}</td>`).join('')}</tr>`}).join('');
+ const row=(text,color)=>`<div class="line"${color?` style="color:${color}"`:''} title="${text.replace(/<[^>]*>/g,'')}">${text||'&nbsp;'}</div>`;
  let note='';
  if(!watch&&!P[ME].dead&&!over){const p=P[ME],t=tier(p),n=T[t+1],pow=power_(p);
-  note=`You: <b>${uname(T[t],p.f)}${pow?' +'+pow:''}</b><br>`+(n?`Next: ${uname(n,p.f)} at ${Math.ceil(n[1]/scale).toLocaleString()}`:`Power ${pow+1} at ${Math.ceil((T[T.length-1][1]+ASC*(pow+1))/scale).toLocaleString()}`)}
+  note=row(`You: <b>${uname(T[t],p.f)}${pow?' +'+pow:''}</b>`)+row(n?`Next: ${uname(n,p.f)} at ${Math.ceil(n[1]/scale).toLocaleString()}`:`Power ${pow+1} at ${Math.ceil((T[T.length-1][1]+ASC*(pow+1))/scale).toLocaleString()}`)}
  else if(over)note=`<b>${NAME[winner]??''}</b> wins`;
- if(!watch&&!P[ME].dead&&!over){const n=held(P[ME]),all=CP.filter(c=>c.o===ME).length;
-  note+=`<br><span style="color:#ffd84a">◆ ${n?`${all} held: +${n*8}% damage and spawn speed, +${Math.round(all*cpPay(P[ME])*catchUp(P[ME])).toLocaleString()} pts/s`:`Hold a point for +8% damage and spawn speed, +${Math.round(cpPay(P[ME])*catchUp(P[ME])).toLocaleString()} pts/s`}</span>`;
-  if(catchUp(P[ME])>1.05)note+=`<br><span style="color:#7dffb0">▲ Catch-up: +${Math.round((catchUp(P[ME])-1)*100)}% points from kills and control points</span>`}
+ if(!watch&&!P[ME].dead&&!over){const n=held(P[ME]),all=CP.filter(c=>c.o===ME).length,pts=Math.round((n?all:1)*cpPay(P[ME])*catchUp(P[ME])).toLocaleString(),up=Math.round((catchUp(P[ME])-1)*100);
+  // always the same number of rows, so nothing below jumps around as the numbers change
+  note+=row(n?`◆ ${all} held: +${n*8}% damage and spawn speed`:'◆ Hold a point: +8% damage and spawn speed','#ffd84a')
+   +row(`◆ ${n?'Earning':'Worth'} +${pts} pts/s`,'#ffd84a')
+   +row(up>5?`▲ Catch-up: +${up}% kill and point score`:'','#7dffb0')}
  const html=`<b>Time ${time}</b><br><small>${goal?`First to ${goal.toLocaleString()} pts, or last one standing, wins`:'Last one standing wins'}</small>
 <table id="board"><colgroup><col style="width:18px"><col><col style="width:52px"><col style="width:34px"><col style="width:34px"><col style="width:38px"><col style="width:17px"><col style="width:17px"><col style="width:17px"></colgroup>
 <tr><th>#</th><th class="who">Player</th><th>Score</th><th>Units</th><th>Stg</th><th>Kills</th><th class="u" title="Faster spawning">S</th><th class="u" title="Tougher units">T</th><th class="u" title="Stronger bunker">B</th></tr>${rows}</table>
@@ -1083,7 +1117,7 @@ function hudExtras(){
  const me=P[ME],mine=!watch&&!me.dead&&!over&&$('menu').hidden;
  $('up').hidden=!(mine&&me.due>0);
  $('upTitle').textContent='Upgrade ready'+(me.due>1?` (${me.due})`:'');
- UPS.forEach(([name,what],i)=>{$('u'+i).textContent=`${i+4}: ${name} (level ${me.up[i]+1}) · ${i===0&&me.up[0]>=4?'+4% spawn speed':what}`});
+ UPS.forEach(([name,what],i)=>{$('u'+i).textContent=`${i+4}: ${name} (level ${me.up[i]+1}) · ${what}`});
  $('strike').textContent=me.q>0?`Orbital strike ${Math.ceil(me.q)}s`:strikeArm?'Click inside the yellow ring':'Orbital strike (Q)';
  $('rush').textContent=me.rushT>0?'Speed burst active':me.w>0?`Speed burst ${Math.ceil(me.w)}s`:'Speed burst (W)';
  const held=U.filter(u=>u.p===me&&u.hold).length;
@@ -1141,20 +1175,30 @@ function tone(type,f0,f1,len,vol,at=0){
  const t=ac.currentTime+at,o=ac.createOscillator(),v=ac.createGain();
  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);
  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.008);v.gain.exponentialRampToValueAtTime(.001,t+len);
- o.connect(v).connect(fxBus);o.start(t);o.stop(t+len+.02);
+ o.connect(v).connect(sfxOut||fxBus);o.start(t);o.stop(t+len+.02);
 }
 function hiss(f0,f1,len,vol,type='lowpass'){
  const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;
  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
  n.buffer=b;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);v.gain.value=vol;
- n.connect(f).connect(v).connect(fxBus);n.start(t);
+ n.connect(f).connect(v).connect(sfxOut||fxBus);n.start(t);
 }
-function sfx(kind){
+// fights are loud near the middle of your view and fade out beyond it; your own cues have no position
+let sfxOut=null;
+function earshot(x,y){
+ if(x===undefined)return 1;
+ const r=Math.min(750,Math.max(300,Math.min(cv.width,cv.height)/2/view())),d=Math.hypot(x-vx,y-vy);
+ return Math.max(0,Math.min(1,1-(d-r*.6)/(r*.8)))**2;
+}
+function sfx(kind,x,y){
  if(!fx||!ac)return;
  const t=ac.currentTime,r=.9+Math.random()*.2;
- if(t-(heard[kind]||0)<(GAP[kind]||.1))return;
- heard[kind]=t;
+ let near=earshot(x,y);if(kind==='nova'||kind==='baseboom')near=Math.max(near,.15); // a base blowing up is heard everywhere
+ if(near<.03)return;
+ const was=heard[kind];if(was&&t-was[0]<(GAP[kind]||.1)&&near<=was[1]+.2)return; // a much closer sound may cut in
+ heard[kind]=[t,near];
+ sfxOut=null;if(near<1){sfxOut=ac.createGain();sfxOut.gain.value=near;sfxOut.connect(fxBus)}
  if(kind==='melee'){hiss(6000,2500,.06,.16,'highpass');tone('triangle',420*r,160,.06,.05)}
  else if(kind==='tracer'){hiss(3200*r,900,.05,.15);tone('square',260*r,90,.05,.035)}
  else if(kind==='laser')tone('sawtooth',1500*r,300,.18,.05);
@@ -1178,16 +1222,17 @@ function sfx(kind){
  else if(kind==='evolve')[0,4,7,12].forEach((n,i)=>tone('square',330*2**(n/12),330*2**(n/12),.18,.05,i*.08));
  else if(kind==='ready'){tone('sine',880,880,.12,.1);tone('sine',1320,1320,.25,.08,.11)}
  else if(kind==='alarm')for(let i=0;i<3;i++)tone('square',620,460,.16,.07,i*.22);
+ sfxOut=null;
 }
 // cues about your own side, worked out locally so friends hear theirs too
-let cue=null;
+let cue=null,hitAt=-1e9;
 function cues(){
- const p=P[ME];if(watch||!$('menu').hidden){cue=null;return}
+ const p=P[ME];if(watch||!$('menu').hidden){cue=null;hitAt=-1e9;return}
  const now={p,tier:tier(p),due:p.due,hp:p.hp,sh:p.sh,q:p.q,w:p.w};
  if(cue&&cue.p===p){
   if(now.tier>cue.tier)sfx('evolve');
   if(now.due>cue.due)sfx('ready');
-  if(now.hp<cue.hp||now.sh<cue.sh)sfx('alarm');
+  if(!p.dead&&(now.hp<cue.hp-(clock>=OVERTIME?150:0)||now.sh<cue.sh)){sfx('alarm');const t=performance.now();if(t-hitAt>6000)feed('Your base is under attack!');hitAt=t}
   if(now.q>cue.q+1)sfx('launch');
   if(now.w>cue.w+1)sfx('rush');
  }
@@ -1216,11 +1261,12 @@ const SONGS=[
   if(s===4||s===12)drum(t,.35,3000,.12);else if(s%2===0||(bar%2&&s>11))drum(t,.1,4200,.05);
   const n=HORN[bar%4===3?1:0][s];if(n){note(hz(r+n),t,e*2.4,.085,'sawtooth',2600);note(hz(r+n-5),t,e*2.4,.045,'sawtooth',1800)}}},
  {bpm:64,roots:[0,0,1,0,-1,0,1,6],play(s,bar,r,t,e){ // Brood: heartbeat, beating low drone, skittering and shrieks, no melody
-  if(s===0){note(hz(r-12),t,e*18,.17,'sawtooth',230);note(hz(r-11),t,e*18,.12,'sawtooth',230)}
-  if(s===0||s===3)drum(t,s?.6:1,65,.45);
+  if(s===0){note(hz(r),t,e*18,.12,'sawtooth',900);note(hz(r+1),t,e*18,.08,'sawtooth',900)}
+  if(s===0||s===3)drum(t,s?.6:1,190,.3);
   if((s*7+bar*3)%5<2){drum(t,.1,7500,.03);drum(t+e*.33,.08,5200,.025);drum(t+e*.66,.06,8800,.02)}
+  if(s%4===2)note(hz(r+[24,25,24,30][s>>2]),t,e*2.5,.045,'triangle',2600);
   if(bar%2&&s===8)for(let i=0;i<8;i++)note(hz(r+43-i+(i&1)*6),t+i*e*.45,e*.7,.04,'square',2400);
-  if(bar%4===2&&s===4)note(hz(r+6),t,e*11,.09,'sawtooth',700)}},
+  if(bar%4===2&&s===4)note(hz(r+18),t,e*11,.08,'sawtooth',1900)}},
  {bpm:92,roots:[5,5,9,9,7,7,2,4],play(s,bar,r,t,e){ // Radiant: high bright bells over a warm choir, no drums
   if(s===0){for(const i of[12,16,19,23])note(hz(r+i),t,e*18,.04,'triangle',1500);note(hz(r),t,e*17,.1,'sine',400)}
   if(s%2===0)note(hz(r+[36,40,43,47,48,47,43,40][s/2]),t,e*4,.045,'sine',7000);
@@ -1316,7 +1362,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<8;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.19';
+const VERSION='1.21';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
@@ -1477,7 +1523,7 @@ function broadcast(t){
  const fresh=shots.filter(s=>!s.sent).slice(0,70);shots.forEach(s=>s.sent=true);
  const r=Math.round,r2=v=>Math.round(v*100)/100;
  post({t:'s',n:++seq,paused,winner,over:!!over,
-  names:NAME,p:P.map(p=>[p.score,r(p.hp),p.dead?1:0,B.indexOf(p.rally),r(p.sx),r(p.sy),p.ships.map(s=>[r(s.x),r(s.y),s.to&&s.to.map(r)]),p.place,[r(p.sh),p.due,p.up,r2(p.q),r2(p.w),r2(p.rushT)]]),
+  names:NAME,p:P.map(p=>[p.score,r(p.hp),p.dead?1:0,B.indexOf(p.rally),r(p.sx),r(p.sy),p.ships.map(s=>[r(s.x),r(s.y),s.to&&s.to.map(r)]),p.place,[r(p.sh),p.due,p.up,r2(p.q),r2(p.w),r2(p.rushT),p.blasts]]),
   x:{count:r2(count),truce:P.map(p=>[p.ally,p.offer,r2(p.breakT)]),kills:P.map(p=>p.kills||0),speed,ff:canFF,cp:CP.map(c=>c.o),z:zaps.map(z=>[r(z.x),r(z.y),z.p,r2(z.t),z.r]),lead:lead?lead.i:-1,news,newsT:r2(newsT),clock:r2(clock)},
   u:packUnits(),
   f:fresh.map(s=>[r(s[0]),r(s[1]),r(s[2]),r(s[3]),s[4],r2(s[5]),s[6],s[7]])}).finally(()=>inFlight--);
@@ -1499,12 +1545,12 @@ function onState(m){
  const now=performance.now();meter.got++;meter.bytes+=m.u.length+1500;if(glide.at){meter.gap=Math.max(meter.gap,now-glide.at)}if(glide.at)glide.gap+=(Math.max(80,Math.min(450,now-glide.at))-glide.gap)*.2;glide.at=now;glide.n=m.n;
  const was=new Map(U.map(u=>[u.id,u])),ships=P.map(p=>p.ships);
  paused=m.paused;NAME=m.names.map(clean);winner=m.winner;over=m.over?'over':'';
- m.p.forEach(([score,hp,dead,rally,sx,sy,ships,place,[sh,due,up,q,w,rushT]],i)=>Object.assign(P[i],{sh,due,up,q,w,rushT,score,place,hp,dead:!!dead,rally:rally<0?null:B[rally],sx,sy,ships:ships.map(([x,y,to],j)=>{const o=P[i].ships[j];return{x:o.x,y:o.y,x0:o.x,y0:o.y,x1:x,y1:y,to}})}));
+ m.p.forEach(([score,hp,dead,rally,sx,sy,ships,place,[sh,due,up,q,w,rushT,blasts]],i)=>Object.assign(P[i],{blasts,sh,due,up,q,w,rushT,score,place,hp,dead:!!dead,rally:rally<0?null:B[rally],sx,sy,ships:ships.map(([x,y,to],j)=>{const o=P[i].ships[j];return{x:o.x,y:o.y,x0:o.x,y0:o.y,x1:x,y1:y,to}})}));
  count=m.x.count;m.x.truce.forEach(([ally,offer,breakT],i)=>Object.assign(P[i],{ally,offer,breakT}));m.x.kills.forEach((k,i)=>P[i].kills=k);speed=m.x.speed;canFF=m.x.ff;m.x.cp.forEach((o,i)=>CP[i].o=o);zaps=m.x.z.map(([x,y,p,t,r])=>({x,y,p,t,r}));lead=P[m.x.lead]||null;if(m.x.newsT>0&&(m.x.news!==news||m.x.newsT>newsT+.5))feed(m.x.news);news=m.x.news;newsT=m.x.newsT;clock=m.x.clock;
  const raw=atob(m.u),d=new DataView(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer);
  U=[];for(let o=0;o<raw.length;o+=8){const id=d.getUint16(o),x=d.getUint16(o+2),y=d.getUint16(o+4),k=d.getUint8(o+6),m2=d.getUint8(o+7),old=was.get(id),x0=old?old.x:x,y0=old?old.y:y;
   U.push({id,p:P[m2>>4]||N,k:T[k&127]||MK,x:x0,y:y0,x0,y0,x1:x,y1:y,a:(m2&15)*Math.PI/8,hold:k>>7})}
- for(const s of m.f){shots.push(s);const type=s[6];sfx(type)}
+ for(const s of m.f){shots.push(s);const type=s[6];sfx(type,s[0],s[1])}
 }
 function connect(query){
  if(location.protocol==='file:'){say('Start server.js, then open http://localhost:3000 to play with friends.');return}
@@ -1563,7 +1609,7 @@ function picture(w,h,cx,cy,draw){
  const row=(pic,title,words)=>`<div class="thing"><img src="${pic}" alt=""><p><b>${title}</b> ${words}</p></div>`;
  const html=`<h3>What to look for</h3>
 <p><b>Spawner ships</b> are your two floating carriers. They make your units, and you can fly them around.</p><div class="row">${ships}</div>
-<p><b>Your bunker</b> is your home base, with health, a shield and four guns. It never moves. Lose it and you’re out.</p><div class="row">${homes}</div>
+<p><b>Your bunker</b> is your home base, with health, a shield and four guns. It never moves. It grows tougher and hits harder as your stage climbs, and the edge of your screen flashes red when it’s attacked. Lose it and you’re out.</p><div class="row">${homes}</div>
 ${row(beacon(false),'Beacons','are the numbered and lettered pads. Send your army to one to gather or attack there.')}
 ${row(beacon(true),'Control points','are the beacons that aren’t anyone’s starting base: dashed ring and ◆. Have the most units in the ring, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points. The ring takes the holder’s color. It isn’t a base: nothing to destroy, and you can lose it at any moment.')}
 <h3>Random events</h3>

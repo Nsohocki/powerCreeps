@@ -1,6 +1,6 @@
 // powerCreeps lobby server. Uses only what ships with Node. Run: node server.js
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto');
-const VERSION='1.19'; // keep in step with index.html
+const VERSION='1.21'; // keep in step with index.html
 const PORT=Number(process.env.PORT)||3000;
 const rooms=new Map(),clients=new Map(); // code -> room, token -> client
 

@@ -113,7 +113,7 @@ Click map        move your spawner ships (left and right click both work)
 Shift + 1-8      send army to a beacon
 T / F            patrol / fall back
 H / G            hold position / release held units
-4 / 5 / 6        pick an upgrade
+4 / 5 / 6        pick an upgrade (faster spawning, tougher units, or a bunker repair and boost)
 Q / W            orbital strike / speed burst
 Esc              menu: music and effects volume, new game, game log
 E / M            effects / music on or off
