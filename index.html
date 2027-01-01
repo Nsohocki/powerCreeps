@@ -55,7 +55,7 @@ html{scrollbar-gutter:stable}
 #opts{position:fixed;inset:0;z-index:30;background:#060a12b3;display:flex;align-items:center;justify-content:center;overflow:auto}#opts[hidden]{display:none}
 #opts>div{margin:auto;width:min(340px,92vw);box-sizing:border-box;background:#0e1626;border:1px solid #6ea8ff88;padding:16px 18px;text-align:center}
 #opts h2{margin:0 0 10px}#opts p{margin:10px 0}#opts button{margin:3px}#opts .note{color:var(--mute);font-size:13px}
-#opts label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:14px 0;text-align:left}#opts input{grid-column:1;width:100%}
+#opts label[hidden]{display:none}#opts select{grid-column:1/-1}#opts label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:14px 0;text-align:left}#opts input{grid-column:1;width:100%}
 #alarm{position:fixed;inset:0;z-index:5;pointer-events:none;border:5px solid #ff3b4e;box-shadow:inset 0 0 50px 12px #ff1f3599;animation:alarm .7s ease-in-out infinite alternate}#alarm[hidden]{display:none}
 @keyframes alarm{from{opacity:.3}to{opacity:1}}@media(prefers-reduced-motion:reduce){#alarm{animation:none}}
 #hudL,#hudR{position:fixed;z-index:6;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}#hudL[hidden],#hudR[hidden]{display:none}
@@ -134,6 +134,24 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <ul id="players" aria-label="Players in the lobby"></ul>
 <p><button id="menuMusic">Music on</button><button id="menuVol">Volume (Esc)</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
 <details id="notes" open><summary>What's new: the last 5 releases</summary>
+<h4>v1.34</h4><ul>
+<li>Every bunker, bots’ included, now sends out defenders when under fire below 60% health. They add half again to production, down from double, for about half a minute per game.</li>
+<li>Up to three computer players can attack the same person at once, or four in games of more than eight.</li>
+</ul>
+<h4>v1.33</h4><ul>
+<li>No more than two computer players can attack the same person at once.</li>
+<li>If your bunker is under fire below 60% health, it sends out its own defenders, doubling your production until the attack stops.</li>
+<li>Raiders leave players with badly damaged bunkers alone.</li>
+</ul>
+<h4>v1.32</h4><ul>
+<li>Catch-up floor: your units are never below three quarters of the leader’s stage.</li>
+<li>Spectators can pick their music in the Esc menu.</li>
+<li>From minute 6, players’ attacks hit bunkers harder and harder.</li>
+<li>Computer players pull their spawner ships back as soon as they’re badly outmatched, including by raiders and the Voidbeast.</li>
+</ul>
+<h4>v1.31</h4><ul>
+<li>Smaller unit dots, and smaller Voidbeast and carrier markers, on the minimap.</li>
+</ul>
 <h4>v1.30</h4><ul>
 <li>Raider carriers no longer leave. They stay until destroyed.</li>
 <li>More players means more carriers, up to four in a 16-player game.</li>
@@ -141,30 +159,6 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <li>Each raider craft is more fragile and hits less hard.</li>
 <li>The minimap moves smoothly.</li>
 <li>Friends and spectators receive compressed game updates, to reduce lag.</li>
-</ul>
-<h4>v1.29</h4><ul>
-<li>Asteroids, the Voidbeast and raiders each have their own timer, so they can overlap.</li>
-<li>Raiders arrive about every minute, starting around 1:15, and fly over a player’s bunker.</li>
-<li>The Voidbeast, raiders and asteroids scale with the game’s stage.</li>
-<li>Solid and pastel player colors, no stripes, and calmer ship shading.</li>
-</ul>
-<h4>v1.28</h4><ul>
-<li>Bunkers no longer toughen with their owner’s stage. Stronger attackers still do somewhat more damage.</li>
-<li>Bunker guns grow more slowly, and shields recharge more slowly.</li>
-<li>After 10 million points, each upgrade costs 25% more than the last.</li>
-<li>Power levels after stage 150 cost more each time.</li>
-</ul>
-<h4>v1.27</h4><ul>
-<li>A fallen player’s base becomes a control point you can hold.</li>
-<li>A big warning appears when overtime starts at 15:00.</li>
-<li>Stages now go up to 150.</li>
-</ul>
-<h4>v1.26</h4><ul>
-<li>The game guide, goals and controls now show on the start page, not just in a lobby.</li>
-<li>Five new factions: Sylvan, Verdant, Aether, Saurian and Synthesis, each with its own units, ships, bunker and music.</li>
-<li>Release notes now list the last five versions.</li>
-<li>The army selector is now a smaller star.</li>
-<li>The 16 colors are further apart.</li>
 </ul>
 </details>
 </div>
@@ -187,6 +181,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <button id="resume">Back to the game (Esc)</button>
 <label>Music volume <input id="musicVol" type="range" min="0" max="100"><output id="musicOut"></output></label>
 <label>Effects volume <input id="fxVol" type="range" min="0" max="100"><output id="fxOut"></output></label>
+<label id="trackRow" hidden>Spectator music <select id="track"></select></label>
 <p><button id="music">Music on (M)</button><button id="sound">Effects off (E)</button></p>
 <p class="ingame"><button id="pause">Pause game (Space)</button><button id="new">New game</button></p>
 <p><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
@@ -213,7 +208,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <div><h3>Your bunker</h3><ul><li>Four guns fire on anything inside its ring.</li><li>The shield soaks damage and recharges after 6 quiet seconds.</li><li>At half and quarter health it lets off a blast that wipes nearby attackers.</li></ul></div>
 <div><h3>Truces</h3><ul><li>Offer one under the scoreboard. It starts when the other player accepts, and allies can’t hurt each other.</li><li>One ally at a time. Either side can end it, with 5 seconds’ notice.</li><li>All truces end when two players are left.</li></ul></div>
 <div><h3>Scoring bonuses</h3><ul><li><b>Control points ◆:</b> every beacon that isn’t a living player’s base. Have the most units there, at least 8, to own it. Each one you hold gives +8% damage and spawn speed (up to 5 points) and points every second that grow as the game goes on. The leader (★) earns half the points.</li><li><b>Leader bounty:</b> units of the leader (★) are worth 50% more.</li><li><b>Bunker kill:</b> 100,000 points plus a tenth of the owner’s score, split by how much damage each attacker did.</li><li><b>Catch-up:</b> once the leader has 100,000, anyone below half the leader’s score earns more from kills and control points, up to double.</li><li><b>Voidbeast and Raider Hulk:</b> the reward is split by damage done.</li></ul></div>
-<div><h3>Stages and events</h3><ul><li>150 stages. After the last come power levels, each adding 30% health and damage to new units and costing more than the one before.</li><li>The eight factions look and sound different but are equally strong. Computer players get a mix.</li><li>Extras you can switch off in the start menu: asteroid waves, the Voidbeast boss and the Raiders.</li></ul></div>
+<div><h3>Stages and events</h3><ul><li>150 stages. After the last come power levels, each adding 30% health and damage to new units and costing more than the one before.</li><li>Nobody still standing fights below three quarters of the leader’s stage, so a player who falls behind keeps a usable army.</li><li>Any bunker under fire below 60% health sends out its own defenders, for about half a minute in total. No more than three computer players attack the same person at once, or four in games of more than eight.</li><li>The eight factions look and sound different but are equally strong. Computer players get a mix.</li><li>Extras you can switch off in the start menu: asteroid waves, the Voidbeast boss and the Raiders.</li></ul></div>
 <div><h3>Mouse and sound</h3><ul><li>Left and right click do the same thing.</li><li>Drag the map to look around.</li><li>Scroll the mouse wheel over the map to zoom. The page only scrolls while the game is paused or the menu is open.</li><li><kbd>Esc</kbd> opens the menu: volume, new game and the game log.</li><li><kbd>Space</kbd> pauses. <kbd>E</kbd> toggles effects, <kbd>M</kbd> music.</li></ul></div>
 </div><div class="guide"></div></details>
 </section><aside id="sel" aria-label="Army selector"><div id="hud"><div id="me"></div><div id="them"></div><div id="truce"></div></div><div id="radar"><b>Army selector</b><div id="scope"><canvas id="mm" width="640" height="640" aria-label="Minimap"></canvas><div id="pads"></div></div><small>Drag the worker onto a beacon, or tap one. The middle is off. Tap empty space to move the camera.</small></div></aside></div>
@@ -354,7 +349,10 @@ function reset(s,home,points){
  buildPads();setSel(2);legend(P[watch?0:ME].f);shownTier=-1;
  if(!watch)look(P[ME].x,P[ME].y,2.8*Math.max(1,W/4300)); // open on your own base
 }
-const tier=p=>T.reduce((a,u,i)=>p.score>=u[1]/scale?i:a,0);
+const earned=p=>{let i=0;while(i<T.length-1&&p.score>=T[i+1][1]/scale)i++;return i};
+// catch-up floor: a player still standing never fights below three quarters of the leader's stage
+const FLOOR=.75,floorTier=()=>Math.floor(FLOOR*(1+Math.max(0,...P.filter(q=>!q.dead).map(earned))))-1;
+const tier=p=>p.dead?earned(p):Math.max(earned(p),floorTier());
 const pit=(x,y)=>Math.hypot(x-W/2,y-W/2)<PR;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function mass(p,pt){p.rally=pt;p.back=false;U.forEach(u=>{if(u.p===p&&!u.hold)u.go=pt})}
@@ -365,13 +363,16 @@ function hold(p,only,max=Infinity){
  for(const u of U){if(u.p!==p||u.hold||n>=max)continue;const b=spots.find(b=>Math.hypot(u.x-b[0],u.y-b[1])<260);if(b){u.hold=u.go=b;n++}}
 }
 function release(p){for(const u of U)if(u.p===p&&u.hold){u.hold=null;u.go=p.back?[p.sx,p.sy]:p.rally}}
+const SUPPLY=50,besieged=p=>(p.waves||0)<SUPPLY&&p.hp<=24000&&clock-(p.struckAt??-99)<6;
 function spawn(p){
+ const help=besieged(p),door={x:p.x,y:p.y,door:true};if(help)p.waves=(p.waves||0)+1;
+ if(help&&!p.called&&!AI.has(p.i)){p.called=true;say2(`${NAME[p.i]}'s bunker is sending out defenders!`)}
  const k=T[tier(p)],m=1+.3*power_(p),hp=k[2]*(1+.12*p.up[1])*m;
- for(const s of p.ships){
+ for(const s of help?[...p.ships,door]:p.ships){
   const x=s.x,y=s.y;
   if(!k[7]&&pit(x,y))continue;
   for(let n=0;n<k[13];n++){
-   U.push({p,k,x:x+Math.random()*56-28,y:y+Math.random()*56-28,hp,m,cd:0,go:p.back?[p.sx,p.sy]:p.rally});
+   U.push({p,k,x:x+Math.random()*56-28,y:y+Math.random()*56-28,hp,m,cd:0,go:s.door?[p.x,p.y]:p.back?[p.sx,p.sy]:p.rally});
   }
  }
 }
@@ -416,8 +417,9 @@ function truces(dt){
 }
 // A bunker doesn't toughen with its owner's stage. Instead a strong attacker's hit is softened: it still does more
 // than an early unit's, but only a little more. Bunker guns grow slowly; the orbital strike keeps pace with the stage.
+const siege=()=>1+Math.max(0,clock-360)/80; // from minute 6 players hit bunkers harder and harder, so sieges land
 const toughness=p=>1+.1*p.up[2],soften=d=>d>80?80*(d/80)**.5:d;
-const guns=p=>Math.max(1,T[tier(p)][2]/300)**.4,strikePower=p=>Math.max(1,T[tier(p)][2]/300)*(1+.3*power_(p));
+const guns=p=>Math.max(1,T[earned(p)][2]/300)**.4,strikePower=p=>Math.max(1,T[tier(p)][2]/300)*(1+.3*power_(p));
 const hpText=n=>n<1e5?String(Math.ceil(n)):n<1e6?Math.round(n/1e3)+'k':+(n/1e6).toFixed(1)+'M';
 // who did how much to the big targets (bunkers, the Voidbeast, the Raider Hulk), so the reward can be split
 function credit(t,by,d){(t.dmg??={})[by.i]=(t.dmg[by.i]||0)+d}
@@ -429,7 +431,7 @@ function share(t,pool,key,what){
 }
 function hurt(t,d,by){
  if(t.hp<=0||(t.k?t.p:t).ally===by.i)return; // allies can't hurt each other
- if(!t.k){t.quiet=0;t.lastHit=by;t.struckAt=clock;d=soften(d)/toughness(t);if(by.src)credit(t,by,Math.min(d,t.sh+Math.max(0,t.hp)));const a=Math.min(t.sh,d);t.sh-=a;d-=a} // bunkers: shield first
+ if(!t.k){t.quiet=0;t.lastHit=by;t.struckAt=clock;d=soften(d)/toughness(t)*(by===N?1:siege());if(by.src)credit(t,by,Math.min(d,t.sh+Math.max(0,t.hp)));const a=Math.min(t.sh,d);t.sh-=a;d-=a} // bunkers: shield first
  else if(t.k.boss&&by.src)credit(t,by,Math.min(d,t.hp));
  t.hp-=d;
  if(t.hp<=0&&t.k){if(t.k.boss)share(t,t.pool||t.k[10],'beast',`The ${t.k[0]} is down`);const pts=t.k.boss?0:Math.round(t.k[10]*(t.p===lead&&by!==lead?1.5:1)*(by.src?catchUp(by):1));by.score+=pts;if(by.src)by.src[t.p===N?'beast':'kills']+=pts;if(t.p.src)t.p.lost++;sfx('die',t.x,t.y);if(by!==N)by.kills=(by.kills||0)+1;if(shots.length<500)shots.push([t.x,t.y,t.x,t.y,t.p.i,.3,'die',.3])}
@@ -477,7 +479,7 @@ function spawnBoss(x,y){
 const raidCap=()=>Math.max(1,Math.ceil(P.filter(p=>!p.dead).length/4));
 // who a carrier goes after: the higher the score the likelier, but anyone can be picked, and carriers spread out
 function prey(){
- const a=P.filter(p=>!p.dead).sort((x,y)=>y.score-x.score),taken=U.filter(u=>u.k===HULK).map(u=>u.prey),w=a.map((p,i)=>(a.length-i)**2/(taken.includes(p)?4:1));
+ const live=P.filter(p=>!p.dead),able=live.filter(p=>AI.has(p.i)||p.hp>24000),a=(able.length?able:live).sort((x,y)=>y.score-x.score),taken=U.filter(u=>u.k===HULK).map(u=>u.prey),w=a.map((p,i)=>(a.length-i)**2/(taken.includes(p)?4:1));
  let r=Math.random()*w.reduce((n,v)=>n+v,0);return a.find((p,i)=>(r-=w[i])<0)||a[0];
 }
 function raid(){ // a carrier warps in at the edge
@@ -639,20 +641,32 @@ const catchUp=p=>!lead||p===lead||lead.score<1e5?1:Math.max(1,Math.min(2,lead.sc
 // control points away from enemy bunkers, nearest first
 const safeSpots=me=>CP.map(c=>B[c.i]).filter(b=>!P.some(p=>p!==me&&!p.dead&&p.ally!==me.i&&Math.hypot(p.x-b[0],p.y-b[1])<550)).sort((a,b)=>Math.hypot(a[0]-me.x,a[1]-me.y)-Math.hypot(b[0]-me.x,b[1]-me.y));
 function muster(me){const b=safeSpots(me)[0];b?mass(me,b):recall(me)} // gather forward rather than sit at home
+// is this spot somewhere new units would only be fed to someone? raiders and the Voidbeast count too
+function menaced(me,x,y){
+ let them=0,us=0,n=0;
+ for(const u of U){if(u.hp<=0||Math.abs(u.x-x)>330||Math.abs(u.y-y)>330)continue;const w=u.hp*u.k[3]/u.k[4];
+  if(u.p===me)us+=w;else if(!u.p.dead&&u.p.ally!==me.i){them+=w;n++}}
+ return n>=6&&them>us*2;
+}
+function guardShips(me){ // checked every half second or so, between the bot's slower decisions
+ me.ships.forEach((s,n)=>{
+  if(Math.hypot(s.x-me.x,s.y-me.y)<150&&(!s.to||Math.hypot(s.to[0]-me.x,s.to[1]-me.y)<150))return;
+  if(menaced(me,s.x,s.y)||(s.to&&menaced(me,s.to[0],s.to[1]))){let x=(s.x+me.x)/2,y=(s.y+me.y)/2;if(menaced(me,x,y)){x=me.x;y=me.y} // fall back halfway if that's safe
+   s.from=null;s.to=[x+(n?45:-45),y];me.shipsHome=clock+5}
+ });
+}
 // bots fly their spawners up behind the army, and pull them back when it's getting slaughtered there
 function botShips(me,intruder){
  const spots=safeSpots(me),reach={raider:.75,hunter:.7,harasser:.8,vulture:.7,avenger:.65,roamer:.65,vanguard:.55,turtle:.5}[me.style]??.65;
  const foe=p=>p!==me&&p!==N&&!p.dead&&p.ally!==me.i;
  me.ships.forEach((s,n)=>{
   let x=me.x,y=me.y;
-  if(!intruder){
+  if(!intruder&&!(clock<me.shipsHome)){
    const dest=me.rally||spots[n]||spots[0]||[W/2,W/2],f=me.rally?reach:.9;
    x+=(dest[0]-me.x)*f;y+=(dest[1]-me.y)*f;
-   for(let tries=0;tries<3;tries++){
-    let them=0,us=0;for(const u of U){if(Math.abs(u.x-x)>330||Math.abs(u.y-y)>330)continue;if(u.p===me)us++;else if(foe(u.p))them++}
-    if(!(them>12&&them>us)&&!P.some(p=>foe(p)&&Math.hypot(p.x-x,p.y-y)<480))break;
-    x=(x+me.x)/2;y=(y+me.y)/2;
-   }
+   const unsafe=()=>menaced(me,x,y)||P.some(p=>foe(p)&&Math.hypot(p.x-x,p.y-y)<480);
+   for(let tries=0;tries<3&&unsafe();tries++){x=(x+me.x)/2;y=(y+me.y)/2}
+   if(unsafe()){x=me.x;y=me.y}
    const r=Math.hypot(x-W/2,y-W/2)||1;if(r<PR+90){x=W/2+(x-W/2)/r*(PR+90);y=W/2+(y-W/2)/r*(PR+90)} // ground units can't launch over the pit
   }
   s.from=null;s.to=[x+(n?45:-45),y];
@@ -709,10 +723,13 @@ function runTactic(me,mine){
  me.wait=Math.min(me.wait,1.5);
  return true;
 }
+// only a few bots go after the same person at once: three, or four in games of more than 8, whether they're marching on the bunker or mid-manoeuvre
+const gang=()=>P.length>8?4:3,besiegers=(p,but)=>P.filter(q=>q!==but&&!q.dead&&AI.has(q.i)&&(q.rally===B[HOME[p.i]]||q.tactic?.on===p.i)).length;
 function ai(dt){
  for(const me of P.filter(p=>AI.has(p.i))){
  me.idle=(me.idle||0)+dt;
  if(me.dead)continue;
+ if((me.shipT=(me.shipT||0)-dt)<=0){me.shipT=.6;guardShips(me)}
  if(me.due>0){const fav={turtle:2,harasser:1,hunter:1}[me.style]??0;upgrade(me,me.hp<30000?2:Math.random()<.5?fav:Math.random()*3|0);if(me.due>0)upgrade(me,1)}
  const struck=me.hp<30000&&clock-(me.struckAt??-99)<4&&U.some(u=>u.p!==me&&!u.p.dead&&u.p.ally!==me.i&&dist(u,me)<400);
  if(struck&&!me.defending)me.wait=0; // don't wait for the next think while the bunker is being hit
@@ -723,12 +740,12 @@ function ai(dt){
  me.wait=3+Math.random()*6;
  const army=p=>U.filter(u=>u.p===p),mine=army(me);
  const power=a=>a.reduce((s,u)=>s+u.hp*u.k[3]/u.k[4],0)**.5;
- const rivals=P.filter(p=>p!==me&&!p.dead&&p.ally!==me.i);
+ const foes=P.filter(p=>p!==me&&!p.dead&&p.ally!==me.i),rivals=foes.filter(p=>AI.has(p.i)||besiegers(p,me)<gang());
  const by=f=>[...rivals].sort((a,b)=>f(a)-f(b))[0],weak=by(p=>power(army(p)));
  let them=me.style==='raider'?(rivals.includes(me.foe)?me.foe:me.foe=rivals[Math.random()*rivals.length|0]):
   me.style==='hunter'||me.style==='harasser'?by(p=>-p.score):me.style==='vulture'?by(p=>p.hp):
   me.style==='avenger'&&rivals.includes(me.grudge)?me.grudge:weak;
- if(!them)continue;
+ if(!them){if(foes.length){me.tactic=null;me.push=0;muster(me);botShips(me)}continue} // everyone open to it is taken: wait
  // now and then go for someone who is already being attacked by somebody else
  const busy=rivals.find(p=>clock-(p.struckAt??-99)<6&&p.lastHit&&p.lastHit!==me);
  if(busy&&busy!==them&&Math.random()<.35)them=busy;
@@ -1688,8 +1705,12 @@ const SONGS=[
   if(s===0)drum(t,.3,100,.6);
   if(s===8)drum(t,.05,6000,.25)}}];
 let song=-1;
+// anyone only watching can choose their own music from the Esc menu
+const spectating=()=>watch||!!P?.[ME]?.dead;
+$('track').innerHTML='<option value="a">Automatic</option>'+SONGS.map((k,i)=>`<option value="${i}">${FACTIONS[i]||'Lobby theme'}</option>`).join('');
 function schedule(until=ac.currentTime+.3){
- const pick=$('faction').value,f=$('menu').hidden?P[watch?0:ME]?.f||0:pick==='r'?SONGS.length-1:+pick;if(f!==song){song=f;beat=0}
+ const pick=$('faction').value,own=$('track').value,f=!$('menu').hidden?pick==='r'?SONGS.length-1:+pick:
+  spectating()&&own!=='a'?+own:P[watch?0:ME]?.f||0;if(f!==song){song=f;beat=0}
  const k=SONGS[f],e=60/k.bpm/4;
  while(next<until){
   const s=beat%16,bar=(beat/16|0)%8;k.play(s,bar,k.roots[bar],next,e);
@@ -1717,6 +1738,7 @@ let held0=false;
 const alone=()=>!guest&&!slots.length;
 function setOpts(open){
  const o=$('opts');if(open!==o.hidden)return;
+ $('trackRow').hidden=!spectating();
  o.hidden=!open;const playing=$('menu').hidden;
  o.querySelector('.ingame').hidden=!playing;$('pause').hidden=alone();
  o.querySelector('.note').textContent=playing&&!alone()?'The game keeps running while this is open.':playing?'Paused while this menu is open.':'';
@@ -1748,9 +1770,9 @@ function minimap(){ // bottom right
  const g=document.getElementById('mm').getContext('2d'),f=MM/W,o=0;g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,MM,MM);
  g.fillStyle='#070b14cc';g.fillRect(o,o,MM,MM);g.strokeStyle='#8fa6cc';g.lineWidth=3;g.strokeRect(o,o,MM,MM);
  g.fillStyle='#000';g.beginPath();g.arc(o+MM/2,o+MM/2,PR*f,0,7);g.fill();
- for(const u of U){g.fillStyle=COL[u.p.i];g.fillRect(o+u.x*f-2,o+u.y*f-2,4,4)}
+ for(const u of U){g.fillStyle=COL[u.p.i];g.fillRect(o+u.x*f-1.25,o+u.y*f-1.25,2.5,2.5)}
  for(const c of CP){g.fillStyle=c.o<0?'#ffd84a':COL[c.o];g.font='20px sans-serif';g.textAlign='center';g.fillText('◆',o+B[c.i][0]*f,o+B[c.i][1]*f-12)}
- for(const u of U)if(u.p===N){g.fillStyle=COL[colOf(u)];g.beginPath();g.arc(u.x*f,u.y*f,u.k.boss?15:4,0,7);g.fill();if(u.k.boss){g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.strokeStyle='#ff3b30';g.beginPath();g.arc(u.x*f,u.y*f,23,0,7);g.stroke()}}
+ for(const u of U)if(u.p===N){g.fillStyle=COL[colOf(u)];g.beginPath();g.arc(u.x*f,u.y*f,u.k.boss?9:2.5,0,7);g.fill();if(u.k.boss){g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.strokeStyle='#ff3b30';g.beginPath();g.arc(u.x*f,u.y*f,14,0,7);g.stroke()}}
  for(const p of P){if(p.dead)continue;g.fillStyle=COL[p.i];g.fillRect(o+p.x*f-7,o+p.y*f-7,14,14);for(const s of p.ships){const X=o+s.x*f,Y=o+s.y*f;g.beginPath();g.moveTo(X,Y-8);g.lineTo(X+8,Y);g.lineTo(X,Y+8);g.lineTo(X-8,Y);g.closePath();g.fillStyle=COL[p.i];g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
  mapBooms(g,f);
  g.fillStyle='#ff9a3c';for(const q of zaps)if(q.p===NEUT&&q.t<1.6){g.beginPath();g.arc(q.x*f,q.y*f,4,0,7);g.fill()}
@@ -1786,7 +1808,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<16;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.30';
+const VERSION='1.34';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
