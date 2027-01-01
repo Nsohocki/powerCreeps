@@ -100,6 +100,7 @@ body.guest :is(#menu label:has(#bots,#len,#win,#watchOnly),#extras,#start,#host,
 #board tr.mine{background:#ffffff14}#board tr.gone{opacity:.45}#board svg{vertical-align:-2px}
 #hud .note{min-height:3em;margin-top:6px;font-size:13px;line-height:1.5}
 #feed{display:flex;flex-direction:column;gap:5px;flex:none;max-height:230px;overflow-y:auto}#feed div{background:#ffffff0a;border-left:3px solid #ffd84a;color:#ffe58a;font-size:12.5px;line-height:1.35;padding:5px 8px;flex:none}#feed div:nth-child(n+4){opacity:.6}
+#upPop{position:fixed;z-index:6;transform:translateX(-50%);pointer-events:none;width:max-content;max-width:90vw;text-align:center;background:#ffd84a;color:#14100a;padding:8px 26px;box-shadow:0 0 22px 4px #ffd84a99}#upPop[hidden]{display:none}#upPop b{display:block;font-size:24px}#upPop span{display:block;font-size:14px;font-weight:700}
 #evo{position:fixed;z-index:6;transform:translate(-50%,-100%);pointer-events:none;width:max-content;max-width:90vw;display:flex;gap:8px;align-items:center;background:#0e1626e6;border:2px solid;padding:7px 8px;font-size:13px}#evo svg{flex:none;width:36px;height:36px}
 #evo[hidden]{display:none}#evo b{display:block;font-size:15px}#evo small{display:block;color:var(--mute)}
 #truce{margin-top:8px;border:1px solid #6ea8ff66;background:#ffffff08;padding:8px}#truce:empty{display:none}#truce>b{color:#ffd84a}#truce>div{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
@@ -132,6 +133,9 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <ul id="players" aria-label="Players in the lobby"></ul>
 <p><button id="menuMusic">Music on</button><button id="menuVol">Volume (Esc)</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
 <details id="notes" open><summary>What's new: the last 5 releases</summary>
+<h4>v1.38</h4><ul>
+<li>When an upgrade is ready, a gold notice also appears at the top middle of the map for a few seconds.</li>
+</ul>
 <h4>v1.37</h4><ul>
 <li>A voice for each faction says “Base under attack”, twice. Turn it off in the Esc menu.</li>
 <li>The upgrade panel is always in the same place, and glows and chimes when one is ready.</li>
@@ -149,11 +153,6 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <h4>v1.34</h4><ul>
 <li>Every bunker, bots’ included, now sends out defenders when under fire below 60% health. They add half again to production, down from double, for about half a minute per game.</li>
 <li>Up to three computer players can attack the same person at once, or four in games of more than eight.</li>
-</ul>
-<h4>v1.33</h4><ul>
-<li>No more than two computer players can attack the same person at once.</li>
-<li>If your bunker is under fire below 60% health, it sends out its own defenders, doubling your production until the attack stops.</li>
-<li>Raiders leave players with badly damaged bunkers alone.</li>
 </ul>
 </details>
 </div>
@@ -191,6 +190,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <div id="count" role="status" hidden><b></b><small>Get ready: pick a beacon and move your ships</small></div>
 <div id="alarm" aria-hidden="true" hidden></div>
 <div id="evo" role="status" hidden></div>
+<div id="upPop" role="status" hidden><b>UPGRADE READY</b><span>Press 4, 5 or 6</span></div>
 <div id="aim" role="status" hidden><span><b>ORBITAL STRIKE ARMED</b> · click inside the yellow ring to fire<br><small>Cancel: Q, Esc, right-click, or click outside the ring</small></span></div>
 <button id="s0">Ship 1 (1)</button><button id="s1">Ship 2 (2)</button><button id="s2">Both ships (3)</button><br><button id="patrol">Patrol (T)</button><button id="recall">Fall back (F)</button><button id="ff" hidden>Fast forward (X)</button><button id="hold">Hold position (H)</button><button id="release">Release held (G)</button><button id="strike">Orbital strike (Q)</button><button id="rush">Speed burst (W)</button><button id="gear">Menu (Esc)</button>
 <details id="help" open><summary>How to play</summary>
@@ -341,7 +341,7 @@ function reset(s,home,points){
  const open=B.map((b,i)=>i).filter(i=>!HOME.slice(0,NP).includes(i));
  CP=open.map(i=>({i,o:-1})); // every beacon that isn't a starting base
  otAt=0;feedList=[];$('opts').hidden=true;count=5;shownCount=0;goUntil=0;clock=0;speed=1;canFF=false;zaps=[];lead=null;news='';newsT=0;resetHazards();cpT=0;strikeArm=false;COL[NEUT]='#ff3df0';COL[RAIDER]='#ff3b30';
- buildPads();setSel(2);shownTier=-1;hush();dueSeen=0;$('feed').dataset.k='';$('feed').replaceChildren();
+ buildPads();setSel(2);shownTier=-1;hush();dueSeen=0;popUntil=0;$('feed').dataset.k='';$('feed').replaceChildren();
  if(!watch)look(P[ME].x,P[ME].y,2.8*Math.max(1,W/4300)); // open on your own base
 }
 const earned=p=>{let i=0;while(i<T.length-1&&p.score>=T[i+1][1]/scale)i++;return i};
@@ -845,6 +845,7 @@ function placeHud(){
  const top=Math.max(r.top,0),bottom=Math.min(r.bottom,innerHeight),left=Math.max(r.left,0),right=Math.min(r.right,wide);
  const off=!document.getElementById('menu').hidden||!document.getElementById('opts').hidden||bottom-top<80;
  const E=document.getElementById('evo');E.style.visibility=off?'hidden':'';E.style.left=(left+right)/2+'px';E.style.top=(bottom-12)+'px';
+ const N_=document.getElementById('upPop');N_.hidden=off||watch||over!==''||!P[ME]||P[ME].dead||!P[ME].due||performance.now()>popUntil;N_.style.left=(left+right)/2+'px';N_.style.top=(top+12)+'px';
  const C=document.getElementById('count'),n=Math.ceil(count),now_=performance.now();
  if(!off&&n!==shownCount){if(!n&&shownCount)goUntil=now_+900;shownCount=n;if(fx&&ac)n?tone('square',520,520,.12,.07):goUntil&&tone('square',1040,1040,.4,.08)}
  C.hidden=off||!(n||now_<goUntil);
@@ -1517,7 +1518,7 @@ const $=id=>document.getElementById(id);
 let arm=false,sel=2;
 function setSel(v){sel=v;['s0','s1','s2'].forEach((id,i)=>$(id).className=i===v?'on':'')}
 ['s0','s1','s2'].forEach((id,i)=>$(id).onclick=()=>setSel(i));
-let dueSeen=0;
+let dueSeen=0,popUntil=0;
 function hudExtras(){
  const me=P[ME],mine=!watch&&!me.dead&&!over&&$('menu').hidden;
  const ready=mine&&me.due>0,n=me.up[0]+me.up[1]+me.up[2]+me.due,nextAt=Math.ceil((n<MILES.length?MILES[n]:1e7*1.25**(n-MILES.length+1))/scale);
@@ -1525,6 +1526,7 @@ function hudExtras(){
  $('upTitle').textContent=ready?'UPGRADE READY'+(me.due>1?` (${me.due})`:''):'Upgrades';
  $('upNote').textContent=ready?'Press 4, 5 or 6, or click one':`Next one at ${nextAt.toLocaleString()} points`;
  UPS.forEach(([name,what],i)=>{const btn=$('u'+i),text=`${i+4}: ${name} (level ${me.up[i]+(ready?1:0)}) · ${what}`;if(btn.textContent!==text)btn.textContent=text;btn.disabled=!ready});
+ if(mine&&me.due>dueSeen)popUntil=performance.now()+6000; // also flashed across the top of the map
  if(mine&&me.due>dueSeen&&fx&&ac)[660,880,1320].forEach((f,i)=>tone('triangle',f,f,.18,.14,i*.11));
  dueSeen=mine?me.due:0;
  $('strike').textContent=me.q>0?`Orbital strike ${Math.ceil(me.q)}s`:strikeArm?'Click inside the yellow ring':'Orbital strike (Q)';
@@ -1849,7 +1851,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<16;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.37';
+const VERSION='1.38';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
