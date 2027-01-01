@@ -101,7 +101,7 @@ body.guest :is(#menu label:has(#bots,#len,#win,#watchOnly),#extras,#start,#host,
 #hud .note{min-height:3em;margin-top:6px;font-size:13px;line-height:1.5}
 #feed{display:flex;flex-direction:column;gap:5px;flex:none;max-height:230px;overflow-y:auto}#feed div{background:#ffffff0a;border-left:3px solid #ffd84a;color:#ffe58a;font-size:12.5px;line-height:1.35;padding:5px 8px;flex:none}#feed div:nth-child(n+4){opacity:.6}
 #upPop{position:fixed;z-index:6;transform:translateX(-50%);pointer-events:none;width:max-content;max-width:90vw;text-align:center;background:#ffd84a;color:#14100a;padding:8px 26px;box-shadow:0 0 22px 4px #ffd84a99}#upPop[hidden]{display:none}#upPop b{display:block;font-size:24px}#upPop span{display:block;font-size:14px;font-weight:700}
-#evo{position:fixed;z-index:6;transform:translate(-50%,-100%);pointer-events:none;width:max-content;max-width:90vw;display:flex;gap:8px;align-items:center;background:#0e1626e6;border:2px solid;padding:7px 8px;font-size:13px}#evo svg{flex:none;width:36px;height:36px}
+#evo{position:fixed;z-index:6;transform:translateX(-50%);pointer-events:none;width:max-content;max-width:90vw;display:flex;gap:8px;align-items:center;background:#0e1626e6;border:2px solid;padding:7px 8px;font-size:13px}#evo svg{flex:none;width:36px;height:36px}
 #evo[hidden]{display:none}#evo b{display:block;font-size:15px}#evo small{display:block;color:var(--mute)}
 #truce{margin-top:8px;border:1px solid #6ea8ff66;background:#ffffff08;padding:8px}#truce:empty{display:none}#truce>b{color:#ffd84a}#truce>div{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
 #truce button{display:flex;gap:4px;align-items:center;margin:0;padding:3px 6px;font-size:12px;border-width:1px;min-width:0}
@@ -133,6 +133,9 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <ul id="players" aria-label="Players in the lobby"></ul>
 <p><button id="menuMusic">Music on</button><button id="menuVol">Volume (Esc)</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
 <details id="notes" open><summary>What's new: the last 5 releases</summary>
+<h4>v1.39</h4><ul>
+<li>The evolution popup is now at the top middle of the map, with the upgrade notice just below it.</li>
+</ul>
 <h4>v1.38</h4><ul>
 <li>When an upgrade is ready, a gold notice also appears at the top middle of the map for a few seconds.</li>
 </ul>
@@ -149,10 +152,6 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <li>Messages and upgrades now sit in the left column, off the map.</li>
 <li>The left column shows your current unit, progress to the next one and your control points, in place of the stage list.</li>
 <li>Computer players now send squads to take control points and stay on them.</li>
-</ul>
-<h4>v1.34</h4><ul>
-<li>Every bunker, bots’ included, now sends out defenders when under fire below 60% health. They add half again to production, down from double, for about half a minute per game.</li>
-<li>Up to three computer players can attack the same person at once, or four in games of more than eight.</li>
 </ul>
 </details>
 </div>
@@ -844,8 +843,8 @@ function placeHud(){
  const r=cv.getBoundingClientRect(),wide=document.documentElement.clientWidth;
  const top=Math.max(r.top,0),bottom=Math.min(r.bottom,innerHeight),left=Math.max(r.left,0),right=Math.min(r.right,wide);
  const off=!document.getElementById('menu').hidden||!document.getElementById('opts').hidden||bottom-top<80;
- const E=document.getElementById('evo');E.style.visibility=off?'hidden':'';E.style.left=(left+right)/2+'px';E.style.top=(bottom-12)+'px';
- const N_=document.getElementById('upPop');N_.hidden=off||watch||over!==''||!P[ME]||P[ME].dead||!P[ME].due||performance.now()>popUntil;N_.style.left=(left+right)/2+'px';N_.style.top=(top+12)+'px';
+ const E=document.getElementById('evo');E.style.visibility=off?'hidden':'';E.style.left=(left+right)/2+'px';E.style.top=(top+12)+'px';
+ const N_=document.getElementById('upPop');N_.hidden=off||watch||over!==''||!P[ME]||P[ME].dead||!P[ME].due||performance.now()>popUntil;N_.style.left=(left+right)/2+'px';N_.style.top=(top+12+(E.hidden?0:E.offsetHeight+10))+'px';
  const C=document.getElementById('count'),n=Math.ceil(count),now_=performance.now();
  if(!off&&n!==shownCount){if(!n&&shownCount)goUntil=now_+900;shownCount=n;if(fx&&ac)n?tone('square',520,520,.12,.07):goUntil&&tone('square',1040,1040,.4,.08)}
  C.hidden=off||!(n||now_<goUntil);
@@ -1851,7 +1850,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<16;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.38';
+const VERSION='1.39';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
