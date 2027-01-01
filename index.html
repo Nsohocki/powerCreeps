@@ -134,6 +134,14 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <ul id="players" aria-label="Players in the lobby"></ul>
 <p><button id="menuMusic">Music on</button><button id="menuVol">Volume (Esc)</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
 <details id="notes" open><summary>What's new: the last 5 releases</summary>
+<h4>v1.30</h4><ul>
+<li>Raider carriers no longer leave. They stay until destroyed.</li>
+<li>More players means more carriers, up to four in a 16-player game.</li>
+<li>Carriers launch bigger waves, and their attack craft stay until killed.</li>
+<li>Each raider craft is more fragile and hits less hard.</li>
+<li>The minimap moves smoothly.</li>
+<li>Friends and spectators receive compressed game updates, to reduce lag.</li>
+</ul>
 <h4>v1.29</h4><ul>
 <li>Asteroids, the Voidbeast and raiders each have their own timer, so they can overlap.</li>
 <li>Raiders arrive about every minute, starting around 1:15, and fly over a player’s bunker.</li>
@@ -157,12 +165,6 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <li>Release notes now list the last five versions.</li>
 <li>The army selector is now a smaller star.</li>
 <li>The 16 colors are further apart.</li>
-</ul>
-<h4>v1.25</h4><ul>
-<li>The Voidbeast is now a huge boss with a health bar.</li>
-<li>Bunker, boss and Hulk rewards are split by damage done.</li>
-<li>New neutral Raiders warp in to cause havoc.</li>
-<li>Checkboxes in the start menu turn asteroids, the boss and the Raiders on or off.</li>
 </ul>
 </details>
 </div>
@@ -267,7 +269,7 @@ T.sort((a,b)=>a[1]-b[1]);
 // neutral monster: not part of the evolution ladder
 const MK=['Voidbeast',Infinity,12000,250,1.4,150,45,1,1,200,25000,8,70,1],N={i:16,score:0,dead:false,back:false};
 // the raiders: a neutral faction that warps in, attacks everyone and leaves
-const HULK=['Raider Hulk',Infinity,9000,250,.8,280,55,1,1,80,30000,8,58,1],
+const HULK=['Raider Hulk',Infinity,9000,250,.8,280,75,1,1,80,30000,8,58,1],
  SKIFF=['Raider Skiff',Infinity,60,10,.5,90,150,1,1,0,300,4,9,1],GUNSHIP=['Raider Gunship',Infinity,250,35,.9,150,95,1,1,35,900,6,16,1];
 const NEU={255:MK,254:HULK,253:SKIFF,252:GUNSHIP},RAIDER=17; // type codes sent to friends; RAIDER is the raiders' colour slot
 MK.code=255;HULK.code=254;SKIFF.code=253;GUNSHIP.code=252;MK.boss=HULK.boss=true;
@@ -457,7 +459,7 @@ function hazards(dt){
  const far=()=>{let x,y,n=0;do{x=300+Math.random()*(W-600);y=300+Math.random()*(W-600)}while(n++<40&&P.some(p=>Math.hypot(p.x-x,p.y-y)<600));return[x,y]};
  if(EX.a&&(due.a-=dt)<=0){due.a=45+Math.random()*30;asteroidWave()}
  if(EX.b&&!U.some(u=>u.k===MK)&&(due.b-=dt)<=0){due.b=50+Math.random()*30;spawnBoss(...far())} // counts only while none is alive
- if(EX.r&&(due.r-=dt)<=0){due.r=55+Math.random()*25;if(U.filter(u=>u.k===HULK).length<(P.length>8?2:1))raid()}
+ if(EX.r&&(due.r-=dt)<=0){due.r=30+Math.random()*15;if(U.filter(u=>u.k===HULK).length<raidCap())raid()}
 }
 let EX={a:true,b:true,r:true}; // which extras are on, chosen in the start menu
 // the neutrals keep pace with the game: their strength follows the middle player's stage
@@ -472,39 +474,46 @@ function spawnBoss(x,y){
  U.push({p:N,k:MK,x,y,hp,max:hp,dmg:Math.max(250,t[3]*4),pool,cd:0});
  say2(`THE VOIDBEAST HAS AWOKEN: ${pool.toLocaleString()} points, shared by damage`);
 }
-function raid(){ // in from the edge, straight over somebody's bunker, and out the far side
- const a=Math.random()*6.283,x=W/2-Math.cos(a)*W*.46,y=W/2-Math.sin(a)*W*.46,alive=P.filter(p=>!p.dead),mark=alive[Math.random()*alive.length|0];
- const dx=mark.x-x,dy=mark.y-y,d=Math.hypot(dx,dy)||1,clip=v=>Math.max(80,Math.min(W-80,v));
- const t=hazard(),hp=Math.max(9000,t[2]*45,firepower()*4),pool=Math.max(30000,Math.round(midScore()*.05));
- U.push({p:N,k:HULK,x,y,to:[clip(mark.x+dx/d*900),clip(mark.y+dy/d*900)],hp,max:hp,dmg:Math.max(150,t[3]*2),pool,cd:0,drop:1,a:Math.atan2(dy,dx)});
- say2(`Raiders are warping in, heading for ${NAME[mark.i]}!`);
+const raidCap=()=>Math.max(1,Math.ceil(P.filter(p=>!p.dead).length/4));
+// who a carrier goes after: the higher the score the likelier, but anyone can be picked, and carriers spread out
+function prey(){
+ const a=P.filter(p=>!p.dead).sort((x,y)=>y.score-x.score),taken=U.filter(u=>u.k===HULK).map(u=>u.prey),w=a.map((p,i)=>(a.length-i)**2/(taken.includes(p)?4:1));
+ let r=Math.random()*w.reduce((n,v)=>n+v,0);return a.find((p,i)=>(r-=w[i])<0)||a[0];
+}
+function raid(){ // a carrier warps in at the edge
+ const a=Math.random()*6.283,x=W/2-Math.cos(a)*W*.46,y=W/2-Math.sin(a)*W*.46;
+ const t=hazard(),hp=Math.max(9000,t[2]*45,firepower()*2.5),pool=Math.max(30000,Math.round(midScore()*.05));
+ U.push({p:N,k:HULK,x,y,hp,max:hp,dmg:Math.max(150,t[3]*2),pool,cd:0,drop:1,a,prey:prey(),hunt:45+Math.random()*30,orbit:a+3.14});
+ say2('Raiders are warping in!');
 }
 function raider(u,dt){
  const k=u.k;u.cd-=dt;
- if(k!==HULK&&(u.life-=dt)<=0){u.hp=0;return} // they leave
+
+ if(k===HULK&&(!u.prey||u.prey.dead||(u.hunt-=dt)<=0)){u.prey=prey();u.hunt=45+Math.random()*30}
  if(!(u.scan>0)||(u.tg&&u.tg.hp<=0)){
   u.scan=.3+Math.random()*.3;u.tg=null;let near=k===HULK?k[5]+60:800;
   for(const v of U){if(v.p===N||v.hp<=0)continue;const d=dist(u,v);if(d<near){near=d;u.tg=v}}
-  for(const p of P){if(p.dead)continue;const d=dist(u,p);if(d<near||(!u.tg&&k!==HULK&&d<1600)){near=d;u.tg=p}}
+  for(const p of P){if(p.dead)continue;const d=dist(u,p);if(d<near){near=d;u.tg=p}}
+  if(u.home&&u.home.hp>0&&dist(u,u.home)>900)u.tg=null; // escorts don't stray far from their carrier
  }
  u.scan-=dt;
  const tg=u.tg,reach=k[5]+k[12];
  if(tg&&dist(u,tg)<reach&&u.cd<=0){
-  const cut=k===HULK?.6:k===GUNSHIP?.4:.2;u.cd=k[4];hurt(tg,bite(tg,u.dmg,cut),N);
+  const cut=k===HULK?.6:k===GUNSHIP?.3:.12;u.cd=k[4];hurt(tg,tg.k?bite(tg,u.dmg,cut):k===HULK?40:k===GUNSHIP?6:2,N);
   if(k[9])for(const v of U)if(v.p!==N&&v!==tg&&dist(v,tg)<k[9])hurt(v,bite(v,u.dmg*.6,cut*.6),N);
   const w=k===HULK?'plasma':k===GUNSHIP?'plasma':'laser';
   shots.push([u.x,u.y,tg.x,tg.y,RAIDER,LIFE[w],w,LIFE[w]]);sfx(w,u.x,u.y);
  }
- let to=k===HULK?u.to:tg&&dist(u,tg)>reach*.8?[tg.x,tg.y]:!tg?[W/2,W/2]:null;
- if(!to)return;
- const dx=to[0]-u.x,dy=to[1]-u.y,d=Math.hypot(dx,dy);
- if(d>20){u.a=Math.atan2(dy,dx);u.x+=dx/d*k[6]*dt;u.y+=dy/d*k[6]*dt}
- else if(k===HULK){u.hp=0;say2('The Raider Hulk got away');return}
+ let to;
+ if(k===HULK){u.orbit+=dt*.08;to=u.prey&&[u.prey.x+Math.cos(u.orbit)*310,u.prey.y+Math.sin(u.orbit)*310]} // circles its prey's bunker
+ else to=tg?(dist(u,tg)>reach*.8?[tg.x,tg.y]:null):u.home&&u.home.hp>0?[u.home.x,u.home.y]:[W/2,W/2];
+ if(to){const dx=to[0]-u.x,dy=to[1]-u.y,d=Math.hypot(dx,dy);if(d>20){u.a=Math.atan2(dy,dx);u.x+=dx/d*k[6]*dt;u.y+=dy/d*k[6]*dt}}
  if(k===HULK&&(u.drop-=dt)<=0){
-  u.drop=4;if(U.filter(v=>v.p===N&&!v.k.boss).length>=100)return;
+  u.drop=3;let mine=0,all=0;for(const v of U)if(v.p===N&&!v.k.boss){all++;if(v.home===u)mine++}
+  if(mine>=50||all>=240)return;
   const t=hazard();
-  for(let n=0;n<8;n++){const kk=n<6?SKIFF:GUNSHIP,m=kk===SKIFF?1.2:3.5;
-   U.push({p:N,k:kk,x:u.x+Math.random()*120-60,y:u.y+Math.random()*120-60,hp:Math.max(kk[2],t[2]*m),dmg:Math.max(kk[3],t[3]*(kk===SKIFF?.8:2)),life:30,cd:0})}
+  for(let n=0;n<12;n++){const kk=n<9?SKIFF:GUNSHIP,m=kk===SKIFF?.5:1.5;
+   U.push({p:N,k:kk,home:u,x:u.x+Math.random()*120-60,y:u.y+Math.random()*120-60,hp:Math.max(kk[2],t[2]*m),dmg:Math.max(kk[3],t[3]*(kk===SKIFF?.8:2)),cd:0})}
  }
 }
 function beast(u,dt){
@@ -1741,13 +1750,13 @@ function minimap(){ // bottom right
  g.fillStyle='#000';g.beginPath();g.arc(o+MM/2,o+MM/2,PR*f,0,7);g.fill();
  for(const u of U){g.fillStyle=COL[u.p.i];g.fillRect(o+u.x*f-2,o+u.y*f-2,4,4)}
  for(const c of CP){g.fillStyle=c.o<0?'#ffd84a':COL[c.o];g.font='20px sans-serif';g.textAlign='center';g.fillText('◆',o+B[c.i][0]*f,o+B[c.i][1]*f-12)}
- for(const u of U)if(u.p===N){g.fillStyle=COL[colOf(u)];g.beginPath();g.arc(u.x*f,u.y*f,u.k.boss?15:4,0,7);g.fill();if(u.k.boss){g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.strokeStyle='#ff3b30';g.beginPath();g.arc(u.x*f,u.y*f,22+6*Math.sin(Date.now()/160),0,7);g.stroke()}}
+ for(const u of U)if(u.p===N){g.fillStyle=COL[colOf(u)];g.beginPath();g.arc(u.x*f,u.y*f,u.k.boss?15:4,0,7);g.fill();if(u.k.boss){g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.strokeStyle='#ff3b30';g.beginPath();g.arc(u.x*f,u.y*f,23,0,7);g.stroke()}}
  for(const p of P){if(p.dead)continue;g.fillStyle=COL[p.i];g.fillRect(o+p.x*f-7,o+p.y*f-7,14,14);for(const s of p.ships){const X=o+s.x*f,Y=o+s.y*f;g.beginPath();g.moveTo(X,Y-8);g.lineTo(X+8,Y);g.lineTo(X,Y+8);g.lineTo(X-8,Y);g.closePath();g.fillStyle=COL[p.i];g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
  mapBooms(g,f);
  g.fillStyle='#ff9a3c';for(const q of zaps)if(q.p===NEUT&&q.t<1.6){g.beginPath();g.arc(q.x*f,q.y*f,4,0,7);g.fill()}
  g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(o+(vx-cv.width/2/view())*f,o+(vy-cv.height/2/view())*f,cv.width/view()*f,cv.height/view()*f);
 }
-let hudAt=0,prevT=0;
+let hudAt=0,mapAt=0,prevT=0;
 function loop(t){
  requestAnimationFrame(loop); // booked first, so an error below can't freeze the game
  try{
@@ -1757,8 +1766,8 @@ function loop(t){
    canFF=humansOut();if(!canFF)speed=1;const t0=performance.now();for(let n=0;n<speed&&!over;n++){step(dt);if(performance.now()-t0>30)break}}else shots=shots.filter(s=>(s[5]-=dt)>0)}
  if(!guest&&roomCode&&$('menu').hidden)broadcast(t);
  draw();
-  if(t-hudAt>200){hudAt=t;minimap();hud();hudExtras()}
-  else if(booming)minimap(); // redrawn every frame while something is exploding
+  if(t-hudAt>200){hudAt=t;hud();hudExtras()}
+  if(booming||t-mapAt>=50){mapAt=t;minimap()} // redrawn every frame while something is exploding
   cues();
   measure(t);
   if(!guest&&entry&&!entry.done&&$('menu').hidden&&(clock>=(entry.next??30)||over)){entry.next=clock+30;powerReport()}
@@ -1777,7 +1786,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<16;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.29';
+const VERSION='1.30';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
@@ -2035,7 +2044,7 @@ ${row(beacon(true),'Control points','are the beacons that aren’t a living play
 <h3>Random events</h3>
 <p>About every minute or so, one of these happens. The host can switch each one off.</p>
 ${row(beast,'Voidbeast','is a huge neutral boss that attacks anyone nearby. It stays until killed, and the reward is split by damage done.')}
-${row(raiderPic,'Raiders','are a neutral faction in black and red. Their Hulk crosses the map launching attack craft at everyone. Destroy it before it gets away; the reward is split by damage.')}
+${row(raiderPic,'Raiders','are a neutral faction in black and red. Their carriers stay until destroyed, launching attack craft. More players means more carriers. The reward for each is split by damage.')}
 ${row(strikePic,'Asteroid waves','sweep across the whole map, damaging every player’s units in their path. Bunkers aren’t harmed.')}`;
  document.querySelectorAll('.guide').forEach(e=>e.innerHTML=html);
 }
