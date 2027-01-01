@@ -13,7 +13,7 @@ main{max-width:min(2600px,98vw);margin:auto;padding:8px}
 #wrap{display:flex;gap:28px;margin-top:22px;align-items:flex-start}#wrap section{flex:1;min-width:0}
 #legend{width:210px;flex:none;font-size:13px;max-height:80vh;display:flex;flex-direction:column;gap:8px;overflow:hidden}
 #legend h4{margin:0;font-size:13px;color:#ffd84a;border-bottom:1px solid #6ea8ff44}
-#army{display:flex;flex-direction:column;gap:6px}#army[hidden]{display:none}#army .unit{display:flex;gap:8px;align-items:center}#army svg{width:42px;height:42px;flex:none}
+#army{display:flex;flex-direction:column;gap:6px;min-height:152px}#army[hidden]{display:none}#army .unit{display:flex;gap:8px;align-items:center}#army svg{width:42px;height:42px;flex:none}
 #army b{font-size:15px}#army small{display:block;color:var(--mute)}#army p{margin:2px 0;color:var(--ink)}
 #army .bar{display:block;height:8px;background:#ffffff22}#army .bar i{display:block;height:100%}
 #sel{width:330px;flex:none;position:sticky;top:8px;font-size:13px}
@@ -58,6 +58,10 @@ html{scrollbar-gutter:stable}
 #alarm{position:fixed;inset:0;z-index:5;pointer-events:none;border:5px solid #ff3b4e;box-shadow:inset 0 0 50px 12px #ff1f3599;animation:alarm .7s ease-in-out infinite alternate}#alarm[hidden]{display:none}
 @keyframes alarm{from{opacity:.3}to{opacity:1}}@media(prefers-reduced-motion:reduce){#alarm{animation:none}}
 #up{display:flex;flex-direction:column;gap:5px;background:#0e1626d9;border:2px solid #ffd84a;padding:8px;font-size:13px;text-align:center}#up[hidden]{display:none}
+#up{border-color:#6ea8ff44;min-height:250px;box-sizing:border-box}#upTitle{line-height:22px}#up button:disabled{opacity:.45;cursor:default}
+#up.ready{border-color:#ffd84a;background:#3a2c00;animation:upglow .6s ease-in-out infinite alternate}#up.ready #upTitle{color:#ffd84a;font-size:17px}#up.ready button{border-color:#ffd84a;background:#ffd84a;color:#14100a;font-weight:700}
+#up small{display:block;color:var(--mute)}#up.ready small{color:#ffe9a0}
+@keyframes upglow{from{box-shadow:0 0 2px #ffd84a}to{box-shadow:0 0 18px 3px #ffd84a}}@media(prefers-reduced-motion:reduce){#up.ready{animation:none;box-shadow:0 0 10px #ffd84a}}
 #up button{margin:0;padding:6px;font-size:12px;border-width:1px;line-height:1.35}
 body.watch :is(#up,#strike,#rush,#hold,#release){display:none}
 body.solo .savelog{display:none}
@@ -95,8 +99,8 @@ body.guest :is(#menu label:has(#bots,#len,#win,#watchOnly),#extras,#start,#host,
 #strike.armed{background:#ffd84a;color:#1c1500;border-color:#ffd84a}
 #board tr.mine{background:#ffffff14}#board tr.gone{opacity:.45}#board svg{vertical-align:-2px}
 #hud .note{min-height:3em;margin-top:6px;font-size:13px;line-height:1.5}
-#feed{display:flex;flex-direction:column;gap:5px;flex:1;min-height:0;overflow-y:auto}#feed div{background:#ffffff0a;border-left:3px solid #ffd84a;color:#ffe58a;font-size:12.5px;line-height:1.35;padding:5px 8px;flex:none}#feed div:nth-child(n+4){opacity:.6}
-#evo{display:flex;gap:8px;align-items:center;background:#0e1626e6;border:2px solid;padding:7px 8px;font-size:13px}#evo svg{flex:none;width:36px;height:36px}
+#feed{display:flex;flex-direction:column;gap:5px;flex:none;max-height:230px;overflow-y:auto}#feed div{background:#ffffff0a;border-left:3px solid #ffd84a;color:#ffe58a;font-size:12.5px;line-height:1.35;padding:5px 8px;flex:none}#feed div:nth-child(n+4){opacity:.6}
+#evo{position:fixed;z-index:6;transform:translate(-50%,-100%);pointer-events:none;width:max-content;max-width:90vw;display:flex;gap:8px;align-items:center;background:#0e1626e6;border:2px solid;padding:7px 8px;font-size:13px}#evo svg{flex:none;width:36px;height:36px}
 #evo[hidden]{display:none}#evo b{display:block;font-size:15px}#evo small{display:block;color:var(--mute)}
 #truce{margin-top:8px;border:1px solid #6ea8ff66;background:#ffffff08;padding:8px}#truce:empty{display:none}#truce>b{color:#ffd84a}#truce>div{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
 #truce button{display:flex;gap:4px;align-items:center;margin:0;padding:3px 6px;font-size:12px;border-width:1px;min-width:0}
@@ -128,8 +132,17 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <ul id="players" aria-label="Players in the lobby"></ul>
 <p><button id="menuMusic">Music on</button><button id="menuVol">Volume (Esc)</button><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
 <details id="notes" open><summary>What's new: the last 5 releases</summary>
+<h4>v1.37</h4><ul>
+<li>A voice for each faction says “Base under attack”, twice. Turn it off in the Esc menu.</li>
+<li>The upgrade panel is always in the same place, and glows and chimes when one is ready.</li>
+<li>The “What’s happening” list is shorter.</li>
+</ul>
+<h4>v1.36</h4><ul>
+<li>The evolution popup is back on the map, at the bottom middle, so the left column stays put.</li>
+<li>The upgrade buttons have their own spot below your army, so nothing shifts when they appear.</li>
+</ul>
 <h4>v1.35</h4><ul>
-<li>Messages, upgrades and evolution notices now sit in the left column, off the map.</li>
+<li>Messages and upgrades now sit in the left column, off the map.</li>
 <li>The left column shows your current unit, progress to the next one and your control points, in place of the stage list.</li>
 <li>Computer players now send squads to take control points and stay on them.</li>
 </ul>
@@ -141,15 +154,6 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <li>No more than two computer players can attack the same person at once.</li>
 <li>If your bunker is under fire below 60% health, it sends out its own defenders, doubling your production until the attack stops.</li>
 <li>Raiders leave players with badly damaged bunkers alone.</li>
-</ul>
-<h4>v1.32</h4><ul>
-<li>Catch-up floor: your units are never below three quarters of the leader’s stage.</li>
-<li>Spectators can pick their music in the Esc menu.</li>
-<li>From minute 6, players’ attacks hit bunkers harder and harder.</li>
-<li>Computer players pull their spawner ships back as soon as they’re badly outmatched, including by raiders and the Voidbeast.</li>
-</ul>
-<h4>v1.31</h4><ul>
-<li>Smaller unit dots, and smaller Voidbeast and carrier markers, on the minimap.</li>
 </ul>
 </details>
 </div>
@@ -174,6 +178,7 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <label>Effects volume <input id="fxVol" type="range" min="0" max="100"><output id="fxOut"></output></label>
 <label id="trackRow" hidden>Spectator music <select id="track"></select></label>
 <p><button id="music">Music on (M)</button><button id="sound">Effects off (E)</button></p>
+<p><button id="voice"></button></p>
 <p class="ingame"><button id="pause">Pause game (Space)</button><button id="new">New game</button></p>
 <p><button class="copylog">Copy game log</button><button class="savelog">Save game log</button></p>
 <p class="note"></p>
@@ -181,10 +186,11 @@ button:disabled{opacity:.45;cursor:default}#code{text-transform:uppercase;paddin
 <div id="out" role="dialog" aria-label="Defeated" hidden><b>Your base fell</b><br><button id="keep">Keep watching</button><button id="again">New game</button></div>
 <main>
 <h1>powerCreeps <small class="ver"></small></h1>
-<div id="wrap"><aside id="legend" aria-label="Your army and messages"><div id="up" hidden><b id="upTitle">Upgrade ready</b><button id="u0"></button><button id="u1"></button><button id="u2"></button></div><div id="evo" role="status" hidden></div><div id="army" hidden></div><h4>What’s happening</h4><div id="feed" role="log" aria-label="Game messages"></div></aside><section><canvas id="c" width="1440" height="1440" aria-label="Battlefield"></canvas>
+<div id="wrap"><aside id="legend" aria-label="Your army and messages"><div id="army" hidden></div><div id="up" hidden><b id="upTitle">Upgrades</b><small id="upNote"></small><button id="u0"></button><button id="u1"></button><button id="u2"></button></div><h4>What’s happening</h4><div id="feed" role="log" aria-label="Game messages"></div></aside><section><canvas id="c" width="1440" height="1440" aria-label="Battlefield"></canvas>
 <div id="overtime" role="alert" hidden><b>OVERTIME</b><span>BASES NOW BURNING DOWN</span><small>No more repairs. The last bunker standing wins.</small></div>
 <div id="count" role="status" hidden><b></b><small>Get ready: pick a beacon and move your ships</small></div>
 <div id="alarm" aria-hidden="true" hidden></div>
+<div id="evo" role="status" hidden></div>
 <div id="aim" role="status" hidden><span><b>ORBITAL STRIKE ARMED</b> · click inside the yellow ring to fire<br><small>Cancel: Q, Esc, right-click, or click outside the ring</small></span></div>
 <button id="s0">Ship 1 (1)</button><button id="s1">Ship 2 (2)</button><button id="s2">Both ships (3)</button><br><button id="patrol">Patrol (T)</button><button id="recall">Fall back (F)</button><button id="ff" hidden>Fast forward (X)</button><button id="hold">Hold position (H)</button><button id="release">Release held (G)</button><button id="strike">Orbital strike (Q)</button><button id="rush">Speed burst (W)</button><button id="gear">Menu (Esc)</button>
 <details id="help" open><summary>How to play</summary>
@@ -335,7 +341,7 @@ function reset(s,home,points){
  const open=B.map((b,i)=>i).filter(i=>!HOME.slice(0,NP).includes(i));
  CP=open.map(i=>({i,o:-1})); // every beacon that isn't a starting base
  otAt=0;feedList=[];$('opts').hidden=true;count=5;shownCount=0;goUntil=0;clock=0;speed=1;canFF=false;zaps=[];lead=null;news='';newsT=0;resetHazards();cpT=0;strikeArm=false;COL[NEUT]='#ff3df0';COL[RAIDER]='#ff3b30';
- buildPads();setSel(2);shownTier=-1;$('feed').dataset.k='';$('feed').replaceChildren();
+ buildPads();setSel(2);shownTier=-1;hush();dueSeen=0;$('feed').dataset.k='';$('feed').replaceChildren();
  if(!watch)look(P[ME].x,P[ME].y,2.8*Math.max(1,W/4300)); // open on your own base
 }
 const earned=p=>{let i=0;while(i<T.length-1&&p.score>=T[i+1][1]/scale)i++;return i};
@@ -834,9 +840,11 @@ function placeHud(){
  if(strikeArm){const q=cv.getBoundingClientRect(),t=Math.max(q.top,0),l=Math.max(q.left,0);
   Object.assign(A.style,{left:l+'px',top:t+'px',width:Math.min(q.right,document.documentElement.clientWidth)-l+'px',height:Math.max(0,Math.min(q.bottom,innerHeight)-t)+'px'})}
  document.getElementById('alarm').hidden=performance.now()-hitAt>1500||watch||over!==''||!P[ME]||P[ME].dead||!document.getElementById('menu').hidden;
+ voiceAlert(!document.getElementById('alarm').hidden);
  const r=cv.getBoundingClientRect(),wide=document.documentElement.clientWidth;
  const top=Math.max(r.top,0),bottom=Math.min(r.bottom,innerHeight),left=Math.max(r.left,0),right=Math.min(r.right,wide);
  const off=!document.getElementById('menu').hidden||!document.getElementById('opts').hidden||bottom-top<80;
+ const E=document.getElementById('evo');E.style.visibility=off?'hidden':'';E.style.left=(left+right)/2+'px';E.style.top=(bottom-12)+'px';
  const C=document.getElementById('count'),n=Math.ceil(count),now_=performance.now();
  if(!off&&n!==shownCount){if(!n&&shownCount)goUntil=now_+900;shownCount=n;if(fx&&ac)n?tone('square',520,520,.12,.07):goUntil&&tone('square',1040,1040,.4,.08)}
  C.hidden=off||!(n||now_<goUntil);
@@ -1509,11 +1517,16 @@ const $=id=>document.getElementById(id);
 let arm=false,sel=2;
 function setSel(v){sel=v;['s0','s1','s2'].forEach((id,i)=>$(id).className=i===v?'on':'')}
 ['s0','s1','s2'].forEach((id,i)=>$(id).onclick=()=>setSel(i));
+let dueSeen=0;
 function hudExtras(){
  const me=P[ME],mine=!watch&&!me.dead&&!over&&$('menu').hidden;
- $('up').hidden=!(mine&&me.due>0);
- $('upTitle').textContent='Upgrade ready'+(me.due>1?` (${me.due})`:'');
- UPS.forEach(([name,what],i)=>{$('u'+i).textContent=`${i+4}: ${name} (level ${me.up[i]+1}) · ${what}`});
+ const ready=mine&&me.due>0,n=me.up[0]+me.up[1]+me.up[2]+me.due,nextAt=Math.ceil((n<MILES.length?MILES[n]:1e7*1.25**(n-MILES.length+1))/scale);
+ $('up').hidden=watch||me.dead;$('up').classList.toggle('ready',ready);
+ $('upTitle').textContent=ready?'UPGRADE READY'+(me.due>1?` (${me.due})`:''):'Upgrades';
+ $('upNote').textContent=ready?'Press 4, 5 or 6, or click one':`Next one at ${nextAt.toLocaleString()} points`;
+ UPS.forEach(([name,what],i)=>{const btn=$('u'+i),text=`${i+4}: ${name} (level ${me.up[i]+(ready?1:0)}) · ${what}`;if(btn.textContent!==text)btn.textContent=text;btn.disabled=!ready});
+ if(mine&&me.due>dueSeen&&fx&&ac)[660,880,1320].forEach((f,i)=>tone('triangle',f,f,.18,.14,i*.11));
+ dueSeen=mine?me.due:0;
  $('strike').textContent=me.q>0?`Orbital strike ${Math.ceil(me.q)}s`:strikeArm?'Click inside the yellow ring':'Orbital strike (Q)';
  $('rush').textContent=me.rushT>0?'Speed burst active':me.w>0?`Speed burst ${Math.ceil(me.w)}s`:'Speed burst (W)';
  const held=U.filter(u=>u.p===me&&u.hold).length;
@@ -1624,6 +1637,32 @@ function sfx(kind,x,y){
 }
 // cues about your own side, worked out locally so friends hear theirs too
 let cue=null,hitAt=-1e9;
+let voiceOn=true,voiceNext=0,voiceAgain=0;try{voiceOn=localStorage.getItem('powercreeps-voice')!=='off'}catch(e){}
+// per faction: preferred system voices, pitch, speed, and a short signature tone before the words
+const VOICES=[
+ [/david|guy/i,.8,1.15,'square',[392,523]],
+ [/mark|david/i,.55,.75,'sawtooth',[233,208]],
+ [/zira|samantha|aria|female/i,1.35,.9,'sine',[1047,1319]],
+ [/uk english female|hazel|susan|female|zira/i,1.6,1,'triangle',[784,1175]],
+ [/uk english male|george|daniel|david/i,.7,.75,'triangle',[330,262]],
+ [/hazel|karen|female|zira/i,.9,.65,'sine',[622,466]],
+ [/george|uk english male|mark/i,.35,1,'sawtooth',[196,294]],
+ [/google us english|zira|mark/i,.1,1.05,'square',[880,880]]];
+function sayAlert(f){
+ const[like,pitch,rate,wave,notes]=VOICES[f]||VOICES[0];
+ if(fx&&ac)notes.forEach((n,i)=>tone(wave,n,n,.14,.09,i*.15));
+ if(!window.speechSynthesis)return;
+ const u=new SpeechSynthesisUtterance('Base under attack'),all=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+ const v=all.find(v=>like.test(v.name));if(v)u.voice=v;u.lang='en-US';u.pitch=pitch;u.rate=rate;u.volume=Math.min(1,vol.fx/70);
+ speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function hush(){clearTimeout(voiceAgain);voiceNext=0;window.speechSynthesis?.cancel()}
+// said twice a few seconds apart, then not again for half a minute
+function voiceAlert(under){
+ const now=performance.now();if(!under||!voiceOn||now<voiceNext)return;
+ voiceNext=now+30000;const f=P[ME].f||0;sayAlert(f);
+ clearTimeout(voiceAgain);voiceAgain=setTimeout(()=>{if(voiceOn&&!over&&P[ME]&&!P[ME].dead&&$('menu').hidden)sayAlert(f)},4000);
+}
 function cues(){
  const p=P[ME];if(watch||!$('menu').hidden){cue=null;hitAt=-1e9;return}
  const now={p,tier:tier(p),due:p.due,hp:p.hp,sh:p.sh,q:p.q,w:p.w};
@@ -1730,6 +1769,9 @@ function music(){
 $('music').onclick=$('menuMusic').onclick=music;
 // browsers only allow sound after a click or key press, so the lobby music starts on the first one
 for(const ev of['pointerdown','keydown'])addEventListener(ev,e=>{if(!$('menu').hidden&&e.target.id!=='menuMusic'&&!e.target.closest?.('#opts')&&e.key!=='Escape')startMusic()});
+function showVoice(){$('voice').textContent=voiceOn?'Spoken base alerts: on':'Spoken base alerts: off'}
+$('voice').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();showVoice();try{localStorage.setItem('powercreeps-voice',voiceOn?'on':'off')}catch(e){}};
+showVoice();
 function toggleFx(){fx=!fx;$('sound').textContent=fx?'Effects off (E)':'Effects on (E)'}
 $('sound').onclick=toggleFx;
 // Esc menu. Playing alone it pauses the game; in a lobby everyone else keeps playing.
@@ -1807,7 +1849,7 @@ function needName(){
 }
 const roster=humans=>{const w=[...humans];for(let k=1;w.length<16;k++)w.push('Bot '+k);return w};
 // bump VERSION with every update; the server reports its own so both files can be checked
-const VERSION='1.35';
+const VERSION='1.37';
 const showVersion=t=>document.querySelectorAll('.ver').forEach(e=>e.textContent=t);
 showVersion('v'+VERSION);
 // ---- game log: errors, events and a speed reading every 10 seconds, kept for the last 5 games ----
